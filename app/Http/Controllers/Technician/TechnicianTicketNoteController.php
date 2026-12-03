@@ -19,7 +19,7 @@ class TechnicianTicketNoteController extends Controller
 
         abort_unless(
             $technician !== null
-                && $jobOrder->technician_id === $technician->id
+                && $jobOrder->isAssignedTo($technician->id)
                 && $jobOrder->service_request_id !== null
                 && in_array($jobOrder->status, ['assigned', 'in_progress'], true),
             404

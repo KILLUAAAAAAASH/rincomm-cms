@@ -34,6 +34,7 @@ class JobOrder extends Model
     ];
 
     protected $casts = [
+        'technician_id' => 'integer',
         'scheduled_date' => 'date',
         'started_at' => 'datetime',
         'completed_at' => 'datetime',
@@ -66,5 +67,20 @@ class JobOrder extends Model
     public function proofs(): HasMany
     {
         return $this->hasMany(JobOrderProof::class);
+    }
+
+    public function team()
+    {
+        return $this->belongsToMany(Technician::class, 'job_order_technician');
+    }
+
+    public function isAssignedTo(int $technicianId): bool
+    {
+        return $this->technician_id === $technicianId;
+    }
+
+    public function scopeAssignedTo($query, int $technicianId)
+    {
+        return $query->where('technician_id', $technicianId);
     }
 }

@@ -92,7 +92,7 @@ class TicketConversationService
 
             abort_unless(
                 $technician !== null
-                    && $lockedJobOrder->technician_id === $technician->getKey()
+                    && $lockedJobOrder->isAssignedTo($technician->getKey())
                     && $lockedJobOrder->service_request_id !== null
                     && in_array($lockedJobOrder->status, ['assigned', 'in_progress'], true),
                 404

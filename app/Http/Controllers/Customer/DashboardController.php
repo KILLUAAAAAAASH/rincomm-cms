@@ -78,17 +78,18 @@ class DashboardController extends Controller
                 );
         }
 
+        $recentTickets = $customer->serviceRequests()->latest()->limit(3)->get();
+        $openTicketCount = $customer->serviceRequests()->whereNotIn('status', ['resolved', 'closed'])->count();
+
         return view(
             'customer.dashboard',
             [
-                'customer' =>
-                    $customer,
-                'subscription' =>
-                    $subscription,
-                'latestInvoice' =>
-                    $latestInvoice,
-                'latestInvoiceBalance' =>
-                    $latestInvoiceBalance,
+                'recentTickets' => $recentTickets,
+                'openTicketCount' => $openTicketCount,
+                'customer' => $customer,
+                'subscription' => $subscription,
+                'latestInvoice' => $latestInvoice,
+                'latestInvoiceBalance' => $latestInvoiceBalance,
             ]
         );
     }

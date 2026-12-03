@@ -79,7 +79,7 @@ class JobOrderProofController extends Controller
                     ->firstOrFail();
 
                 abort_unless(
-                    $lockedJobOrder->technician_id === $technician->id,
+                    $lockedJobOrder->isAssignedTo($technician->id),
                     404
                 );
 
@@ -225,7 +225,7 @@ class JobOrderProofController extends Controller
                 ->firstOrFail();
 
             abort_unless(
-                $lockedJobOrder->technician_id === $technician->id,
+                $lockedJobOrder->isAssignedTo($technician->id),
                 404
             );
 
@@ -275,7 +275,7 @@ class JobOrderProofController extends Controller
 
         abort_unless(
             $technician !== null
-                && $jobOrder->technician_id === $technician->id,
+                && $jobOrder->isAssignedTo($technician->id),
             404
         );
     }

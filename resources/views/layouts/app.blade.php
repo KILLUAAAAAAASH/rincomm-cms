@@ -78,7 +78,7 @@
     </style>
 </head>
 
-<body class="bg-neutral-100 text-neutral-900 dark:bg-neutral-950 dark:text-neutral-100">
+<body class="{{ request()->routeIs('technician.dashboard') ? 'rc-legacy-dashboard' : 'rc-interface' }} bg-neutral-100 text-neutral-900 dark:bg-neutral-950 dark:text-neutral-100">
 
     @php
     $authenticatedUser = auth()->user();
@@ -529,7 +529,7 @@
     'icon' => 'user-cog',
     'patterns' => ['admin.users.*', 'admin.email-change.*'],
     'items' => [
-    ['label' => 'User Accounts', 'route' => 'admin.users.index'],
+    ['label' => 'User Accounts', 'route' => 'admin.users.index','patterns'=>['admin.users.*']],
     ['label' => 'Roles & Permissions', 'status' => 'In users'],
     ],
     ],
@@ -550,7 +550,7 @@
     'icon' => 'router',
     'patterns' => ['admin.service-plans.*'],
     'items' => [
-    ['label' => 'Internet Packages', 'route' => 'admin.service-plans.index'],
+    ['label' => 'Internet Packages', 'route' => 'admin.service-plans.index','patterns'=>['admin.service-plans.*']],
     ['label' => 'Plan Change Requests', 'route' => 'admin.subscribers.index', 'parameters' => ['feature' => 'plan-change']],
     ['label' => 'Subscriber Subscriptions', 'status' => 'In profiles'],
     ],
@@ -560,7 +560,7 @@
     'icon' => 'receipt-text',
     'patterns' => ['admin.invoices.*'],
     'items' => [
-    ['label' => 'Invoices', 'route' => 'admin.invoices.index'],
+    ['label' => 'Invoices', 'route' => 'admin.invoices.index','patterns'=>['admin.invoices.*']],
     ['label' => 'Statements of Account', 'status' => 'In invoices'],
     ],
     ],
@@ -569,7 +569,7 @@
     'icon' => 'credit-card',
     'patterns' => ['admin.payments.*', 'admin.receipts.*', 'admin.transactions.*'],
     'items' => [
-    ['label' => 'Payments via Invoices', 'route' => 'admin.invoices.index'],
+    ['label' => 'Payments via Invoices', 'route' => 'admin.invoices.index','parameters'=>['section'=>'payments']],
     ['label' => 'Payment History', 'status' => 'In invoices'],
     ['label' => 'Receipts', 'status' => 'In invoices'],
     ],
@@ -579,7 +579,7 @@
     'icon' => 'ticket',
     'patterns' => ['admin.tickets.*'],
     'items' => [
-    ['label' => 'Support Tickets', 'route' => 'admin.tickets.index'],
+    ['label' => 'Support Tickets', 'route' => 'admin.tickets.index','patterns'=>['admin.tickets.*']],
     ['label' => 'Ticket Conversations', 'status' => 'In tickets'],
     ],
     ],
@@ -588,15 +588,16 @@
     'icon' => 'clipboard-list',
     'patterns' => ['admin.job-orders.*', 'admin.technicians.*'],
     'items' => [
-    ['label' => 'Job Orders', 'route' => 'admin.job-orders.index'],
-    ['label' => 'Technician Accounts', 'route' => 'admin.users.index'],
+    ['label' => 'Job Orders', 'route' => 'admin.job-orders.index','patterns'=>['admin.job-orders.*']],
+    ['label' => 'Technician Accounts', 'route' => 'admin.users.index','parameters'=>['role'=>'technician']],
     ],
     ],
     [
     'label' => 'Equipment & Network',
     'icon' => 'cable',
-    'patterns' => ['admin.equipment.*', 'admin.inventory.*', 'admin.equipment-assets.*', 'admin.equipment-assignments.*', 'admin.equipment-retrievals.*'],
+    'patterns' => ['admin.coverage.*', 'admin.equipment.*', 'admin.inventory.*', 'admin.equipment-assets.*', 'admin.equipment-assignments.*', 'admin.equipment-retrievals.*'],
     'items' => [
+    ['label' => 'Coverage Areas', 'route' => 'admin.coverage.index','patterns'=>['admin.coverage.*']],
     ['label' => 'Hardware Assets', 'route' => 'admin.equipment-assets.index', 'patterns' => ['admin.equipment-assets.*']],
     ['label' => 'Customer Equipment', 'route' => 'admin.equipment-assignments.index', 'patterns' => ['admin.equipment-assignments.*']],
     ['label' => 'Equipment Retrieval', 'route' => 'admin.equipment-retrievals.index', 'patterns' => ['admin.equipment-retrievals.*']],
@@ -605,10 +606,11 @@
     [
     'label' => 'Advisory',
     'icon' => 'radio-tower',
-    'patterns' => ['admin.outages.*', 'admin.maintenance.*'],
+    'patterns' => ['admin.outages.*', 'admin.maintenance.*', 'admin.advisories.*'],
     'items' => [
-    ['label' => 'Outage Advisories', 'status' => 'Planned'],
-    ['label' => 'Maintenance Notices', 'status' => 'Planned'],
+    ['label' => 'All Advisories', 'route' => 'admin.advisories.index'],
+    ['label' => 'Outage Advisories', 'route' => 'admin.advisories.index', 'parameters'=>['type'=>'outage']],
+    ['label' => 'Maintenance Notices', 'route' => 'admin.advisories.index', 'parameters'=>['type'=>'maintenance']],
     ],
     ],
     [
@@ -616,8 +618,9 @@
     'icon' => 'mail',
     'patterns' => ['admin.notifications.*', 'admin.announcements.*'],
     'items' => [
-    ['label' => 'Notifications', 'status' => 'Planned'],
-    ['label' => 'Announcements', 'status' => 'Planned'],
+    ['label' => 'Notifications', 'route' => 'notifications.index'],
+    ['label' => 'Delivery Log', 'route'=>'notifications.index','parameters'=>['delivery_log'=>1]],
+    ['label' => 'Announcements', 'route' => 'admin.advisories.index', 'parameters'=>['type'=>'announcement']],
     ],
     ],
     [
@@ -625,18 +628,19 @@
     'icon' => 'activity',
     'patterns' => ['admin.reports.*', 'admin.analytics.*'],
     'items' => [
-    ['label' => 'Reports', 'status' => 'Planned'],
-    ['label' => 'Analytics', 'status' => 'Planned'],
+    ['label' => 'Reports', 'route' => 'admin.reports.index'],
+    ['label' => 'Analytics', 'route' => 'admin.reports.index', 'parameters'=>['view'=>'analytics']],
     ],
     ],
     [
     'label' => 'System Admin',
     'icon' => 'settings',
-    'patterns' => ['admin.activity-logs.*', 'admin.hero-slides.*'],
+    'patterns' => ['admin.settings.*','admin.pricing.*','admin.activity-logs.*', 'admin.hero-slides.*'],
     'items' => [
     ['label' => 'Activity Logs', 'route' => 'admin.activity-logs.index', 'adminOnly' => true],
     ['label' => 'Hero Slides', 'route' => 'admin.hero-slides.index'],
-    ['label' => 'Database Management', 'status' => 'Not linked', 'adminOnly' => true],
+    ['label' => 'System Settings', 'route' => 'admin.settings.index', 'adminOnly' => true],
+    ['label' => 'Add-on Pricing','route'=>'admin.pricing.index','adminOnly'=>true],
     ],
     ],
     ];
@@ -647,7 +651,7 @@
     'icon' => 'clipboard-list',
     'patterns' => ['technician.job-orders.*'],
     'items' => [
-    ['label' => 'My Job Orders', 'route' => 'technician.job-orders.index'],
+    ['label' => 'My Job Orders', 'route' => 'technician.job-orders.index','patterns'=>['technician.job-orders.*']],
     ],
     ],
     ];
@@ -665,6 +669,17 @@
     ],
     ];
     }
+    $selectedNavigation=app(\App\Services\NavigationState::class)->selected($sidebarModules,request());
+    foreach ($sidebarModules as $navigationModule) {
+        if ($selectedNavigation !== null && str_starts_with($selectedNavigation,$navigationModule['label'].'::')) {
+            $contextualNavigation=[];
+            foreach ($navigationModule['items'] as $item) {
+                if (empty($item['route']) || !Route::has($item['route']) || (($item['adminOnly']??false) && $authenticatedUser->role!=='admin')) continue;
+                $contextualNavigation[]=['label'=>$item['label'],'route'=>$item['route'],'parameters'=>$item['parameters']??[],'active'=>$selectedNavigation===$navigationModule['label'].'::'.$item['label']];
+            }
+        }
+    }
+
     @endphp
 
 
@@ -781,7 +796,7 @@
                         @if ($currentModule === 'Dashboard') aria-current="page" @endif
                         class="flex min-h-11 items-center gap-3 border-l-[3px] px-3 py-2.5 text-sm transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#008080]/40
                             {{ $currentModule === 'Dashboard'
-                                ? 'border-[#008080] bg-[#008080]/10 font-semibold text-[#006666] dark:bg-[#008080]/20 dark:text-[#5EEAD4]'
+                                ? 'border-transparent font-semibold text-[#006666] dark:text-[#5EEAD4]'
                                 : 'border-transparent text-neutral-700 hover:bg-[#008080]/10 hover:text-[#008080] dark:text-neutral-300 dark:hover:bg-[#008080]/15 dark:hover:text-[#5EEAD4]' }}">
                         <i data-lucide="layout-dashboard" class="h-5 w-5 shrink-0" aria-hidden="true"></i>
                         <span class="whitespace-nowrap">Dashboard</span>
@@ -790,13 +805,13 @@
                 {{-- Every management module owns a primary expandable navigation section. --}}
                 @foreach ($sidebarModules as $sidebarModule)
                     @php
-                        $moduleActive = !empty($sidebarModule['patterns']) && request()->routeIs(...$sidebarModule['patterns']);
+                        $moduleActive = $selectedNavigation !== null && str_starts_with($selectedNavigation,$sidebarModule['label'].'::');
                     @endphp
                     <details class="group" @if ($moduleActive) open @endif>
                         <summary
                             class="flex min-h-11 cursor-pointer list-none items-center gap-3 border-l-[3px] px-3 py-2.5 text-sm transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#008080]/40 [&::-webkit-details-marker]:hidden
                                 {{ $moduleActive
-                                    ? 'border-[#008080] bg-[#008080]/10 font-semibold text-[#006666] dark:bg-[#008080]/20 dark:text-[#5EEAD4]'
+                                    ? 'border-transparent font-semibold text-[#006666] dark:text-[#5EEAD4]'
                                     : 'border-transparent text-neutral-700 hover:bg-[#008080]/10 hover:text-[#008080] dark:text-neutral-300 dark:hover:bg-[#008080]/15 dark:hover:text-[#5EEAD4]' }}">
                             <i data-lucide="{{ $sidebarModule['icon'] }}" class="h-5 w-5 shrink-0" aria-hidden="true"></i>
                             <span class="min-w-0 flex-1 truncate whitespace-nowrap leading-5" title="{{ $sidebarModule['label'] }}">{{ $sidebarModule['label'] }}</span>
@@ -808,9 +823,7 @@
                                 @if (!($sidebarItem['adminOnly'] ?? false) || $authenticatedUser->role === 'admin')
                                     @if (!empty($sidebarItem['route']) && Route::has($sidebarItem['route']))
                                         @php
-                                            $childActive = request()->routeIs($sidebarItem['route']) ||
-                                                (!empty($sidebarItem['patterns']) && request()->routeIs(...$sidebarItem['patterns']));
-                                            $childActive = $childActive && $moduleActive;
+                                            $childActive = $selectedNavigation === $sidebarModule['label'].'::'.$sidebarItem['label'];
                                         @endphp
                                         <a
                                             href="{{ route($sidebarItem['route'], $sidebarItem['parameters'] ?? []) }}"
@@ -1186,6 +1199,7 @@
                 {{-- Right section --}}
                 <div class="ml-2 flex shrink-0 items-center gap-1.5 sm:gap-2">
 
+                    @include('operations.notification-bell')
                     {{-- Mobile search --}}
                     <button
                         type="button"
@@ -1353,7 +1367,7 @@
                         @foreach ($contextualNavigation as $navigationItem)
 
                         <a
-                            href="{{ route($navigationItem['route']) }}"
+                            href="{{ route($navigationItem['route'],$navigationItem['parameters']??[]) }}"
                             class="
                                         inline-flex min-h-8
                                         items-center justify-center

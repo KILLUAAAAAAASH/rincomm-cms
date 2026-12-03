@@ -2,11 +2,18 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Advisory;
 use App\Models\Customer;
+use App\Models\CustomerProfileUpdateRequest;
+use App\Models\Invoice;
 use App\Models\JobOrder;
+use App\Models\MessageDelivery;
+use App\Models\Payment;
+use App\Models\PaymentProofSubmission;
 use App\Models\ServiceApplication;
 use App\Models\ServiceRequest;
 use App\Models\Subscription;
+use App\Services\FinancialTrendService;
 use Illuminate\View\View;
 
 class DashboardController extends Controller
@@ -52,7 +59,19 @@ class DashboardController extends Controller
             ->limit(5)
             ->get();
 
-        return view('admin.dashboard', [
+        $trend = app(FinancialTrendService::class);
+        $dailyCollections = $trend->dailyCollections();
+        $todayCollections = Payment::where('payment_status', 'completed')->whereDate('paid_at', today())->sum('amount');
+        $outstandingCents = $trend->outstandingCents();
+        $overdueInvoices = Invoice::where('status', 'overdue')->count();
+        $pendingProofs = PaymentProofSubmission::where('status', 'pending')->count();
+        $deliveryIssues = MessageDelivery::whereIn('channel', ['sms', 'email'])->whereIn('status', ['failed', 'unknown', 'invalid_recipient'])->count();
+        $queuedMessages = MessageDelivery::where('status', 'queued')->count();
+        $profileRequests = CustomerProfileUpdateRequest::where('status', 'pending')->count();
+        $activeAdvisories = Advisory::visible()->count();
+        $todayJobs = JobOrder::with('customer', 'technician.user')->whereDate('scheduled_date', today())->whereNotIn('status', ['completed', 'cancelled'])->orderBy('scheduled_time')->limit(3)->get();
+
+        return view('admin.dashboard', compact('dailyCollections', 'todayCollections', 'outstandingCents', 'overdueInvoices', 'pendingProofs', 'deliveryIssues', 'queuedMessages', 'profileRequests', 'activeAdvisories', 'todayJobs') + [
             'totalCustomers' => $totalCustomers,
             'activeSubscriptions' => $activeSubscriptions,
             'openTickets' => $openTickets,

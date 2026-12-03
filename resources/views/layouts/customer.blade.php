@@ -31,7 +31,7 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 
-<body class="bg-neutral-100 text-neutral-900 dark:bg-neutral-950 dark:text-neutral-100">
+<body class="{{ request()->routeIs('customer.dashboard') ? 'rc-legacy-dashboard' : 'rc-interface' }} bg-neutral-100 text-neutral-900 dark:bg-neutral-950 dark:text-neutral-100">
 
     @php
         $portalUser = auth()->user();
@@ -568,6 +568,7 @@
                 {{-- Right --}}
                 <div class="ml-2 flex shrink-0 items-center gap-1.5 sm:gap-2">
 
+                    @include('operations.notification-bell')
                     @hasSection('header-actions')
                         @yield('header-actions')
                     @endif
@@ -660,6 +661,7 @@
             {{-- Page content --}}
             <main class="flex-1 p-3 sm:p-4 lg:p-5">
 
+                @include('operations.banner')
                 @yield('content')
 
             </main>

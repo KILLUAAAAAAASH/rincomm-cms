@@ -126,8 +126,7 @@ class JobOrderController extends Controller
                     'job_type',
                     $jobType
                 )
-            )
-            ;
+            );
 
         switch ($sort) {
             case 'oldest':
@@ -412,6 +411,10 @@ class JobOrderController extends Controller
                     throw ValidationException::withMessages([
                         'technician_id' => 'The selected technician is not currently available for assignment.',
                     ]);
+                }
+
+                if (JobOrder::assignedTo($technician->id)->where('id', '!=', $lockedJobOrder->id)->whereIn('status', ['assigned', 'in_progress'])->whereDate('scheduled_date', $validated['scheduled_date'])->where('scheduled_time', $validated['scheduled_time'].':00')->exists()) {
+                    throw ValidationException::withMessages(['scheduled_time' => 'This technician already has a job at this date and time.']);
                 }
 
                 $wasPending =

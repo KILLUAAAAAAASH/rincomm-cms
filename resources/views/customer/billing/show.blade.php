@@ -46,6 +46,8 @@
 
 
 @section('content')
+<section class="rc-panel mb-4"><h2>{{ \App\Models\SystemSetting::valueFor('company_name',config('app.name')) }}</h2><p>{{ \App\Models\SystemSetting::valueFor('company_address') }} {{ \App\Models\SystemSetting::valueFor('company_phone') }}</p><p>{{ \App\Models\SystemSetting::valueFor('soa_footer') }}</p></section>
+@include('operations.invoice-adjustment')
 
     @php
         $invoiceStatusLabel = str($invoice->status)

@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Technician;
 
 use App\Http\Controllers\Controller;
 use App\Models\JobOrder;
+use App\Models\ServiceRequest;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -43,13 +44,13 @@ class JobOrderController extends Controller
                 'customer',
                 'serviceRequest.servicePlan',
                 'notes.user',
-                'proofs' => fn($query) => $query->latest(),
+                'proofs' => fn ($query) => $query->latest(),
                 'proofs.uploader',
             ])
-            ->where('technician_id', $technician->id)
+            ->assignedTo($technician->id)
             ->when(
                 $status !== '',
-                fn($query) => $query->where('status', $status)
+                fn ($query) => $query->where('status', $status)
             )
             ->orderByRaw('scheduled_date IS NULL')
             ->orderBy('scheduled_date')
@@ -82,7 +83,7 @@ class JobOrderController extends Controller
             'customer',
             'serviceRequest.servicePlan',
             'notes.user',
-            'proofs' => fn($query) => $query->latest(),
+            'proofs' => fn ($query) => $query->latest(),
             'proofs.uploader',
         ]);
 
@@ -121,7 +122,7 @@ class JobOrderController extends Controller
 
             // Prevent access to another technician's Job Order.
             abort_unless(
-                $lockedJobOrder->technician_id === $technician->id,
+                $lockedJobOrder->isAssignedTo($technician->id),
                 404
             );
 
@@ -133,7 +134,7 @@ class JobOrderController extends Controller
             }
 
             if ($lockedJobOrder->service_request_id !== null) {
-                $ticketStatus = \App\Models\ServiceRequest::query()
+                $ticketStatus = ServiceRequest::query()
                     ->whereKey($lockedJobOrder->service_request_id)
                     ->lockForUpdate()
                     ->value('status');
@@ -166,8 +167,8 @@ class JobOrderController extends Controller
             // date and time. Interpret both in Asia/Manila.
             $scheduledAt = Carbon::parse(
                 $lockedJobOrder->scheduled_date->format('Y-m-d')
-                    . ' '
-                    . $lockedJobOrder->scheduled_time,
+                    .' '
+                    .$lockedJobOrder->scheduled_time,
                 'Asia/Manila'
             );
 
@@ -177,8 +178,8 @@ class JobOrderController extends Controller
             if ($currentTime->lt($scheduledAt)) {
                 throw ValidationException::withMessages([
                     'job_order' => 'This Job Order cannot be started before its scheduled date and time: '
-                        . $scheduledAt->format('M d, Y h:i A')
-                        . '. Please contact the administrator or staff if rescheduling is required.',
+                        .$scheduledAt->format('M d, Y h:i A')
+                        .'. Please contact the administrator or staff if rescheduling is required.',
                 ]);
             }
 
@@ -209,7 +210,7 @@ class JobOrderController extends Controller
         abort_unless($technician !== null, 404);
 
         abort_unless(
-            $jobOrder->technician_id === $technician->id,
+            $jobOrder->isAssignedTo($technician->id),
             404
         );
 
@@ -238,7 +239,7 @@ class JobOrderController extends Controller
                 ->firstOrFail();
 
             abort_unless(
-                $lockedJobOrder->technician_id === $technician->id,
+                $lockedJobOrder->isAssignedTo($technician->id),
                 404
             );
 
@@ -288,7 +289,7 @@ class JobOrderController extends Controller
 
         abort_unless(
             $technician !== null
-                && $jobOrder->technician_id === $technician->id,
+                && $jobOrder->isAssignedTo($technician->id),
             404
         );
     }
