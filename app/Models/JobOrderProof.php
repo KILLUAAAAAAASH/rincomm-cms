@@ -20,6 +20,7 @@ class JobOrderProof extends Model
     protected function casts(): array
     {
         return [
+            'job_order_id' => 'integer',
             'file_size' => 'integer',
         ];
     }

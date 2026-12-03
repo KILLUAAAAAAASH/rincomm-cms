@@ -28,3 +28,11 @@ Schedule::command('billing:generate-disconnection-notices')
     ->dailyAt('07:30')
     ->timezone(config('app.timezone'))
     ->withoutOverlapping();
+
+Schedule::command('notifications:billing-reminders')->dailyAt('07:35')->timezone(config('app.timezone'))->withoutOverlapping();
+Schedule::command('notifications:deliver')->everyMinute()->withoutOverlapping();
+
+Schedule::command('payments:reconcile-pending')
+    ->everyFiveMinutes()
+    ->when(fn () => filled(config('services.paymongo.secret_key')))
+    ->withoutOverlapping(10);

@@ -29,6 +29,8 @@ class ServiceRequest extends Model
 
     protected $casts = [
         'requested_date' => 'date',
+        'resolved_at' => 'datetime',
+        'closed_at' => 'datetime',
         'assigned_at' => 'datetime',
     ];
 

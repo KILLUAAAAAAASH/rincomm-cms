@@ -32,7 +32,7 @@
 </head>
 
 <body
-    class="
+    class="rc-interface rc-login-page rc-auth-page rc-register 
         min-h-dvh
         bg-neutral-100
         text-neutral-900
@@ -82,13 +82,15 @@
 
     <div
         class="
-            flex min-h-dvh
+            rc-login-stage flex min-h-dvh
             items-center justify-center
             px-4 py-3
             sm:px-6 sm:py-5
         ">
 
-        <div class="w-full max-w-xl">
+        <div class="rc-login-layout">
+            @include('auth.partials.portal-story')
+            <div class="rc-login-form-area">
 
             <div
                 class="
@@ -124,7 +126,7 @@
                             text-neutral-500
                             dark:text-neutral-400
                         ">
-                        Register for the Rincomm customer portal, then verify your account by email or SMS.
+                        Enter your details to get a six-digit verification code.
                     </p>
 
                 </div>
@@ -417,180 +419,22 @@
                     </div>
 
 
-                    {{-- Verification channel --}}
-                    <fieldset>
-
-                        <legend
-                            class="
-                                text-sm font-medium
-                                text-neutral-700
-                                dark:text-neutral-300
-                            ">
-                            Receive verification code by
-                        </legend>
-
-                        <p
-                            id="verification-channel-help"
-                            class="
-                                mt-0.5 text-xs
-                                leading-5
-                                text-neutral-500
-                                dark:text-neutral-400
-                            ">
-                            Choose where Rincomm should send your six-digit account verification code.
-                        </p>
-
-
-                        <div
-                            class="
-                                mt-2 grid grid-cols-1
-                                gap-2
-                                sm:grid-cols-2
-                            ">
-
-                            {{-- Email option --}}
-                            <label
-                                class="
-                                    flex cursor-pointer
-                                    items-start gap-3
-                                    border border-neutral-300
-                                    bg-white
-                                    px-3 py-2.5
-                                    transition
-                                    hover:border-[#008080]
-                                    has-[:checked]:border-[#008080]
-                                    has-[:checked]:bg-[#008080]/5
-                                    dark:border-neutral-700
-                                    dark:bg-neutral-950
-                                    dark:hover:border-teal-400
-                                    dark:has-[:checked]:border-teal-500
-                                    dark:has-[:checked]:bg-teal-950/20
-                                ">
-
-                                <input
-                                    type="radio"
-                                    name="verification_channel"
-                                    value="email"
-                                    @checked(old('verification_channel', 'email' )==='email' )
-                                    aria-describedby="verification-channel-help"
-                                    class="
-                                        mt-0.5 h-4 w-4
-                                        border-neutral-300
-                                        text-[#008080]
-                                        focus:ring-[#008080]
-                                        dark:border-neutral-600
-                                        dark:bg-neutral-900
-                                    ">
-
-                                <span class="min-w-0">
-
-                                    <span
-                                        class="
-                                            flex items-center gap-1.5
-                                            text-sm font-medium
-                                            text-neutral-800
-                                            dark:text-neutral-200
-                                        ">
-
-                                        <i
-                                            data-lucide="mail"
-                                            class="h-4 w-4 text-[#008080] dark:text-teal-400"
-                                            aria-hidden="true">
-                                        </i>
-
-                                        Email
-
-                                    </span>
-
-                                    <span
-                                        class="
-                                            mt-0.5 block
-                                            text-xs leading-5
-                                            text-neutral-500
-                                            dark:text-neutral-400
-                                        ">
-                                        Send the code to your email address.
-                                    </span>
-
-                                </span>
-
-                            </label>
-
-
-                            {{-- SMS option --}}
-                            <label
-                                class="
-                                    flex cursor-pointer
-                                    items-start gap-3
-                                    border border-neutral-300
-                                    bg-white
-                                    px-3 py-2.5
-                                    transition
-                                    hover:border-[#008080]
-                                    has-[:checked]:border-[#008080]
-                                    has-[:checked]:bg-[#008080]/5
-                                    dark:border-neutral-700
-                                    dark:bg-neutral-950
-                                    dark:hover:border-teal-400
-                                    dark:has-[:checked]:border-teal-500
-                                    dark:has-[:checked]:bg-teal-950/20
-                                ">
-
-                                <input
-                                    type="radio"
-                                    name="verification_channel"
-                                    value="sms"
-                                    @checked(old('verification_channel')==='sms' )
-                                    aria-describedby="verification-channel-help"
-                                    class="
-                                        mt-0.5 h-4 w-4
-                                        border-neutral-300
-                                        text-[#008080]
-                                        focus:ring-[#008080]
-                                        dark:border-neutral-600
-                                        dark:bg-neutral-900
-                                    ">
-
-                                <span class="min-w-0">
-
-                                    <span
-                                        class="
-                                            flex items-center gap-1.5
-                                            text-sm font-medium
-                                            text-neutral-800
-                                            dark:text-neutral-200
-                                        ">
-
-                                        <i
-                                            data-lucide="message-square"
-                                            class="h-4 w-4 text-[#008080] dark:text-teal-400"
-                                            aria-hidden="true">
-                                        </i>
-
-                                        SMS
-
-                                    </span>
-
-                                    <span
-                                        class="
-                                            mt-0.5 block
-                                            text-xs leading-5
-                                            text-neutral-500
-                                            dark:text-neutral-400
-                                        ">
-                                        Send the code to your mobile number.
-                                    </span>
-
-                                </span>
-
-                            </label>
-
+                    <fieldset class="rc-verification-channel">
+                        <legend class="text-sm font-medium">Receive verification code by</legend>
+                        <div class="rc-channel-options">
+                            @foreach (['email' => ['mail', 'Email'], 'sms' => ['message-square', 'SMS']] as $channel => [$icon, $label])
+                                <label class="rc-channel-option">
+                                    <input type="radio" name="verification_channel" value="{{ $channel }}" @checked(old('verification_channel', 'email') === $channel)>
+                                    @if ($channel === 'sms')
+                                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 4h16v13H9l-5 4z"/></svg>
+                                    @else
+                                        <i data-lucide="mail" aria-hidden="true"></i>
+                                    @endif
+                                    <span>{{ $label }}</span>
+                                </label>
+                            @endforeach
                         </div>
-
-                        <x-field-error
-                            id="verification-channel-error"
-                            :message="$errors->first('verification_channel')" />
-
+                        <x-field-error id="verification-channel-error" :message="$errors->first('verification_channel')" />
                     </fieldset>
 
 
@@ -758,39 +602,6 @@
                         </div>
 
                     </div>
-
-
-                    {{-- Verification notice --}}
-                    <div
-                        class="
-                            flex items-start gap-2.5
-                            border border-neutral-200
-                            bg-neutral-50
-                            px-3 py-2.5
-                            text-xs leading-5
-                            text-neutral-600
-                            dark:border-neutral-800
-                            dark:bg-neutral-950
-                            dark:text-neutral-400
-                        ">
-
-                        <i
-                            data-lucide="shield-check"
-                            class="
-                                mt-0.5 h-4 w-4 shrink-0
-                                text-[#008080]
-                                dark:text-teal-400
-                            "
-                            aria-hidden="true">
-                        </i>
-
-                        <span>
-                            Your portal account remains pending until the verification code is successfully confirmed.
-                        </span>
-
-                    </div>
-
-
                     {{-- Submit --}}
                     <button
                         type="submit"
@@ -885,6 +696,7 @@
                 &copy; {{ date('Y') }} Rincomm Internet Service Provider
             </p>
 
+            </div>
         </div>
 
     </div>
@@ -941,6 +753,7 @@
         });
     </script>
 
+<p class="pb-5 text-center text-xs"><a href="{{ route('terms') }}" class="text-[#008080] underline underline-offset-4 dark:text-teal-400">Terms &amp; Conditions (draft)</a></p>
 </body>
 
 </html>

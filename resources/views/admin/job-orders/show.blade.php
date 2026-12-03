@@ -209,7 +209,7 @@ $customerName = trim(implode(' ', array_filter([
 
                             <p class="mt-0.5 text-xs text-gray-500 dark:text-gray-400">
                                 {{ \Illuminate\Support\Str::headline($jobOrder->serviceRequest->request_type) }}
-                                ·
+                                Â·
                                 {{ \Illuminate\Support\Str::headline($jobOrder->serviceRequest->status) }}
                             </p>
 

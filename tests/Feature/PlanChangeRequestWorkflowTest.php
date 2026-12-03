@@ -97,12 +97,7 @@ class PlanChangeRequestWorkflowTest extends TestCase
             && $mail->effectiveBillingDate === '2026-10-20'
             && $mail->newPlanName === $upgrade->name
         );
-        Http::assertSent(fn ($request) =>
-            $request->hasHeader('Accept', 'application/json')
-            && $request['phone_number'] === '639123456789'
-            && str_contains($request['message'], 'approved')
-            && str_contains($request['message'], '2026-10-20')
-        );
+        Http::assertNothingSent();
     }
 
     public function test_downgrade_is_blocked_during_lock_in(): void
@@ -212,7 +207,7 @@ class PlanChangeRequestWorkflowTest extends TestCase
         Mail::assertSent(PlanChangeStatusMail::class, fn (PlanChangeStatusMail $mail) =>
             $mail->status === 'rejected' && $mail->reviewNotes === 'Subscriber requested cancellation.'
         );
-        Http::assertSent(fn ($request) => str_contains($request['message'], 'rejected'));
+        Http::assertNothingSent();
     }
 
     public function test_approval_requires_verified_billing_history(): void

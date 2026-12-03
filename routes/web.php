@@ -1,21 +1,34 @@
 <?php
 
 use App\Http\Controllers\Admin\ActivityLogController;
+use App\Http\Controllers\Admin\AdminEmailChangeController;
+use App\Http\Controllers\Admin\AdvisoryController;
 use App\Http\Controllers\Admin\CashPaymentController;
+use App\Http\Controllers\Admin\CoverageAreaController;
+use App\Http\Controllers\Admin\CustomerDocumentController;
+use App\Http\Controllers\Admin\DatabaseBackupController;
+use App\Http\Controllers\Admin\EquipmentAssetController;
 use App\Http\Controllers\Admin\EquipmentAssignmentController;
 use App\Http\Controllers\Admin\EquipmentRetrievalController;
-use App\Http\Controllers\Admin\EquipmentAssetController;
-use App\Http\Controllers\Admin\CustomerDocumentController;
 use App\Http\Controllers\Admin\HeroSlideController;
 use App\Http\Controllers\Admin\InvoiceController;
 use App\Http\Controllers\Admin\JobOrderController as AdminJobOrderController;
+use App\Http\Controllers\Admin\JobOrderTeamController;
+use App\Http\Controllers\Admin\PaymentProofReviewController;
 use App\Http\Controllers\Admin\PlanChangeRequestController;
+use App\Http\Controllers\Admin\PricingController;
+use App\Http\Controllers\Admin\ProfileUpdateReviewController;
 use App\Http\Controllers\Admin\RelocationRequestController;
+use App\Http\Controllers\Admin\ReportsController;
 use App\Http\Controllers\Admin\ServiceApplicationController as AdminServiceApplicationController;
 use App\Http\Controllers\Admin\ServicePlanController;
 use App\Http\Controllers\Admin\SubscriberController;
+use App\Http\Controllers\Admin\SubscriberNetworkAccountController;
 use App\Http\Controllers\Admin\SubscriptionController;
+use App\Http\Controllers\Admin\SystemSettingsController;
 use App\Http\Controllers\Admin\TicketController as AdminTicketController;
+use App\Http\Controllers\Admin\TicketConversationController;
+use App\Http\Controllers\Admin\TicketWorkflowController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Auth\EmployeeActivationController;
@@ -25,19 +38,24 @@ use App\Http\Controllers\Auth\RegisteredUserController;
 use App\Http\Controllers\Auth\RegistrationVerificationController;
 use App\Http\Controllers\Auth\ResetPasswordController;
 use App\Http\Controllers\Customer\BillingController;
+use App\Http\Controllers\Customer\ConnectionStatusController;
 use App\Http\Controllers\Customer\DashboardController as CustomerDashboardController;
 use App\Http\Controllers\Customer\GatewayPaymentController;
-use App\Http\Controllers\Customer\TicketController as CustomerTicketController;
+use App\Http\Controllers\Customer\PaymentProofSubmissionController;
 use App\Http\Controllers\Customer\PlanChangeController as CustomerPlanChangeController;
-use App\Http\Controllers\PaymentReceiptController;
+use App\Http\Controllers\Customer\ProfileUpdateRequestController;
+use App\Http\Controllers\Customer\TicketController as CustomerTicketController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\LandingPageController;
+use App\Http\Controllers\NotificationCenterController;
+use App\Http\Controllers\PaymentReceiptController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ServiceApplicationController;
 use App\Http\Controllers\ServiceCoverageController;
 use App\Http\Controllers\Technician\DashboardController as TechnicianDashboardController;
 use App\Http\Controllers\Technician\JobOrderController;
 use App\Http\Controllers\Technician\JobOrderProofController;
+use App\Http\Controllers\Technician\TechnicianTicketNoteController;
 use App\Http\Controllers\Webhook\PayMongoWebhookController;
 use Illuminate\Support\Facades\Route;
 
@@ -46,6 +64,8 @@ use Illuminate\Support\Facades\Route;
 | Public Routes
 |--------------------------------------------------------------------------
 */
+
+Route::view('/terms-and-conditions', 'legal.terms')->name('terms');
 
 Route::get('/', [LandingPageController::class, 'index'])
     ->name('home');
@@ -198,16 +218,16 @@ Route::middleware(['auth', 'active'])->group(function () {
 
 // Administrator's own login email change: requires verification of the NEW mailbox.
 Route::middleware(['auth', 'active', 'role:admin'])->group(function () {
-    Route::get('/admin/account/email', [\App\Http\Controllers\Admin\AdminEmailChangeController::class, 'edit'])
+    Route::get('/admin/account/email', [AdminEmailChangeController::class, 'edit'])
         ->name('admin.email-change.edit');
-    Route::post('/admin/account/email', [\App\Http\Controllers\Admin\AdminEmailChangeController::class, 'requestChange'])
+    Route::post('/admin/account/email', [AdminEmailChangeController::class, 'requestChange'])
         ->middleware('throttle:3,60')
         ->name('admin.email-change.request');
-    Route::get('/admin/account/email/verify/{change}/{token}', [\App\Http\Controllers\Admin\AdminEmailChangeController::class, 'confirm'])
+    Route::get('/admin/account/email/verify/{change}/{token}', [AdminEmailChangeController::class, 'confirm'])
         ->whereNumber('change')
         ->where('token', '[a-f0-9]{64}')
         ->name('admin.email-change.confirm');
-    Route::post('/admin/account/email/verify/{change}/{token}', [\App\Http\Controllers\Admin\AdminEmailChangeController::class, 'apply'])
+    Route::post('/admin/account/email/verify/{change}/{token}', [AdminEmailChangeController::class, 'apply'])
         ->middleware('throttle:5,1')
         ->whereNumber('change')
         ->where('token', '[a-f0-9]{64}')
@@ -216,9 +236,9 @@ Route::middleware(['auth', 'active', 'role:admin'])->group(function () {
 
 // Module 9 Feature 5: customer-owned profile update requests; no direct profile mutation.
 Route::middleware(['auth', 'active', 'role:customer'])->group(function () {
-    Route::get('/customer/profile-update-requests', [\App\Http\Controllers\Customer\ProfileUpdateRequestController::class, 'index'])
+    Route::get('/customer/profile-update-requests', [ProfileUpdateRequestController::class, 'index'])
         ->name('customer.profile-update-requests.index');
-    Route::post('/customer/profile-update-requests', [\App\Http\Controllers\Customer\ProfileUpdateRequestController::class, 'store'])
+    Route::post('/customer/profile-update-requests', [ProfileUpdateRequestController::class, 'store'])
         ->middleware('throttle:10,1')
         ->name('customer.profile-update-requests.store');
 });
@@ -265,22 +285,22 @@ Route::middleware(['auth', 'active', 'role:admin,staff'])->group(function () {
         ->name('admin.tickets.show');
     Route::patch(
         '/admin/tickets/{ticket}/assignment',
-        [\App\Http\Controllers\Admin\TicketWorkflowController::class, 'assign']
+        [TicketWorkflowController::class, 'assign']
     )->name('admin.tickets.assignment.update');
 
     Route::patch(
         '/admin/tickets/{ticket}/status',
-        [\App\Http\Controllers\Admin\TicketWorkflowController::class, 'transition']
+        [TicketWorkflowController::class, 'transition']
     )->name('admin.tickets.status.update');
     // Module 6 Feature 3: Customer-visible replies and private notes.
     Route::post(
         '/admin/tickets/{ticket}/replies',
-        [\App\Http\Controllers\Admin\TicketConversationController::class, 'reply']
+        [TicketConversationController::class, 'reply']
     )->name('admin.tickets.replies.store');
 
     Route::post(
         '/admin/tickets/{ticket}/notes',
-        [\App\Http\Controllers\Admin\TicketConversationController::class, 'addNote']
+        [TicketConversationController::class, 'addNote']
     )->name('admin.tickets.notes.store');
 
     Route::get('/admin/job-orders', [AdminJobOrderController::class, 'index'])
@@ -389,14 +409,14 @@ Route::middleware(['auth', 'active', 'role:admin,staff'])->group(function () {
     |--------------------------------------------------------------------------
     */
 
-        // Module 9 Feature 5 - staff review of subscriber profile update requests.
+    // Module 9 Feature 5 - staff review of subscriber profile update requests.
     // Place BEFORE /admin/subscribers/{subscriber} route to avoid binding collisions.
-    Route::get('/admin/subscribers/profile-update-requests', [\App\Http\Controllers\Admin\ProfileUpdateReviewController::class, 'index'])
+    Route::get('/admin/subscribers/profile-update-requests', [ProfileUpdateReviewController::class, 'index'])
         ->name('admin.profile-update-requests.index');
-    Route::post('/admin/subscribers/profile-update-requests/{profileUpdateRequest}/approve', [\App\Http\Controllers\Admin\ProfileUpdateReviewController::class, 'approve'])
+    Route::post('/admin/subscribers/profile-update-requests/{profileUpdateRequest}/approve', [ProfileUpdateReviewController::class, 'approve'])
         ->middleware('throttle:20,1')
         ->name('admin.profile-update-requests.approve');
-    Route::post('/admin/subscribers/profile-update-requests/{profileUpdateRequest}/reject', [\App\Http\Controllers\Admin\ProfileUpdateReviewController::class, 'reject'])
+    Route::post('/admin/subscribers/profile-update-requests/{profileUpdateRequest}/reject', [ProfileUpdateReviewController::class, 'reject'])
         ->middleware('throttle:20,1')
         ->name('admin.profile-update-requests.reject');
     Route::get('/admin/subscribers', [SubscriberController::class, 'index'])
@@ -415,15 +435,15 @@ Route::middleware(['auth', 'active', 'role:admin,staff'])->group(function () {
         ->name('admin.subscribers.status');
 
     // MikroTik PPPoE account mapping: administrator only, never alters router state.
-    Route::get('/admin/subscribers/{subscriber}/network-account', [\App\Http\Controllers\Admin\SubscriberNetworkAccountController::class, 'show'])
+    Route::get('/admin/subscribers/{subscriber}/network-account', [SubscriberNetworkAccountController::class, 'show'])
         ->middleware('role:admin')
         ->name('admin.subscribers.network-account.show');
 
-    Route::patch('/admin/subscribers/{subscriber}/network-account', [\App\Http\Controllers\Admin\SubscriberNetworkAccountController::class, 'update'])
+    Route::patch('/admin/subscribers/{subscriber}/network-account', [SubscriberNetworkAccountController::class, 'update'])
         ->middleware('role:admin')
         ->name('admin.subscribers.network-account.update');
 
-    Route::delete('/admin/subscribers/{subscriber}/network-account', [\App\Http\Controllers\Admin\SubscriberNetworkAccountController::class, 'destroy'])
+    Route::delete('/admin/subscribers/{subscriber}/network-account', [SubscriberNetworkAccountController::class, 'destroy'])
         ->middleware('role:admin')
         ->name('admin.subscribers.network-account.destroy');
 
@@ -567,9 +587,9 @@ Route::middleware(['auth', 'active', 'role:admin,staff'])->group(function () {
     )->name('admin.invoices.cash-payments.store');
 
     // Feature 4: staff-only private evidence retrieval and manual payment verification.
-    Route::get('/admin/invoices/{invoice}/payment-proofs/{submission}/download', [\App\Http\Controllers\Admin\PaymentProofReviewController::class, 'download'])
+    Route::get('/admin/invoices/{invoice}/payment-proofs/{submission}/download', [PaymentProofReviewController::class, 'download'])
         ->name('admin.invoices.payment-proofs.download');
-    Route::post('/admin/invoices/{invoice}/payment-proofs/{submission}/review', [\App\Http\Controllers\Admin\PaymentProofReviewController::class, 'review'])
+    Route::post('/admin/invoices/{invoice}/payment-proofs/{submission}/review', [PaymentProofReviewController::class, 'review'])
         ->name('admin.invoices.payment-proofs.review');
     Route::get('/admin/invoices/{invoice}', [InvoiceController::class, 'show'])
         ->name('admin.invoices.show');
@@ -619,9 +639,9 @@ Route::middleware(['auth', 'active', 'role:technician'])->group(function () {
 
     Route::post(
         '/technician/job-orders/{jobOrder}/ticket-notes',
-        [\App\Http\Controllers\Technician\TechnicianTicketNoteController::class, 'store']
+        [TechnicianTicketNoteController::class, 'store']
     )->middleware('throttle:10,1')
-     ->name('technician.job-orders.ticket-notes.store');
+        ->name('technician.job-orders.ticket-notes.store');
 
     Route::patch(
         '/technician/job-orders/{jobOrder}/start',
@@ -670,7 +690,7 @@ Route::middleware(['auth', 'active', 'role:customer'])->group(function () {
     Route::get('/customer/dashboard', [CustomerDashboardController::class, 'index'])
         ->name('customer.dashboard');
     // Customer-only status endpoint. Never accepts a subscriber or router username from the URL.
-    Route::get('/customer/connection-status', [\App\Http\Controllers\Customer\ConnectionStatusController::class, 'show'])
+    Route::get('/customer/connection-status', [ConnectionStatusController::class, 'show'])
         ->name('customer.connection-status.show');
 
     // Customer-only plan management and requests. No subscriber ID in the URL.
@@ -694,7 +714,7 @@ Route::middleware(['auth', 'active', 'role:customer'])->group(function () {
     // Module 6 Feature 3: Subscriber ticket replies.
     Route::post(
         '/customer/tickets/{ticket}/replies',
-        [\App\Http\Controllers\Customer\TicketConversationController::class, 'reply']
+        [App\Http\Controllers\Customer\TicketConversationController::class, 'reply']
     )->name('customer.tickets.replies.store');
 
     Route::get('/customer/plan-changes', [CustomerPlanChangeController::class, 'index'])
@@ -718,7 +738,7 @@ Route::middleware(['auth', 'active', 'role:customer'])->group(function () {
 
     Route::post(
         '/customer/billing/invoices/{invoice}/payment-proofs',
-        [\App\Http\Controllers\Customer\PaymentProofSubmissionController::class, 'store']
+        [PaymentProofSubmissionController::class, 'store']
     )->name('customer.billing.payment-proofs.store');
     Route::post(
         '/customer/billing/invoices/{invoice}/gateway-payments',
@@ -736,3 +756,40 @@ Route::middleware(['auth', 'active', 'role:customer'])->group(function () {
     Route::post('/customer/application', [ServiceApplicationController::class, 'store'])
         ->name('customer.application.store');
 });
+
+Route::middleware(['auth', 'active'])->group(function () {
+    Route::get('/notifications/summary', [NotificationCenterController::class, 'summary'])->middleware('throttle:120,1')->name('notifications.summary');
+    Route::post('/notifications/read-all', [NotificationCenterController::class, 'readAll'])->name('notifications.read-all');
+    Route::get('/notifications', [NotificationCenterController::class, 'index'])->name('notifications.index');
+    Route::post('/notifications/{messageDelivery}/read', [NotificationCenterController::class, 'read'])->name('notifications.read');
+    Route::post('/notifications/{messageDelivery}/retry', [NotificationCenterController::class, 'retry'])->middleware('role:admin')->name('notifications.retry');
+});
+Route::middleware(['auth', 'active', 'role:admin,staff'])->prefix('admin')->name('admin.')->group(function () {
+    Route::get('/coverage-areas', [CoverageAreaController::class, 'index'])->name('coverage.index');
+    Route::get('/coverage-areas/create', [CoverageAreaController::class, 'create'])->name('coverage.create');
+    Route::post('/coverage-areas', [CoverageAreaController::class, 'store'])->name('coverage.store');
+    Route::get('/coverage-areas/{serviceArea}/edit', [CoverageAreaController::class, 'edit'])->name('coverage.edit');
+    Route::patch('/coverage-areas/{serviceArea}', [CoverageAreaController::class, 'update'])->name('coverage.update');
+    Route::patch('/subscribers/{customer}/coverage-area', [CoverageAreaController::class, 'assign'])->name('coverage.assign');
+    Route::get('/advisories', [AdvisoryController::class, 'index'])->name('advisories.index');
+    Route::get('/advisories/create', [AdvisoryController::class, 'create'])->name('advisories.create');
+    Route::post('/advisories', [AdvisoryController::class, 'store'])->name('advisories.store');
+    Route::post('/advisories/{advisory}/publish', [AdvisoryController::class, 'publish'])->name('advisories.publish');
+    Route::post('/advisories/{advisory}/resolve', [AdvisoryController::class, 'resolve'])->name('advisories.resolve');
+});
+
+Route::middleware(['auth', 'active', 'role:admin,staff'])->get('/admin/reports', [ReportsController::class, 'index'])->name('admin.reports.index');
+Route::middleware(['auth', 'active', 'role:admin'])->group(function () {
+    Route::get('/admin/system-settings', [SystemSettingsController::class, 'index'])->name('admin.settings.index');
+    Route::patch('/admin/system-settings', [SystemSettingsController::class, 'update'])->name('admin.settings.update');
+});
+
+Route::middleware(['auth', 'active', 'role:admin'])->group(function () {
+    Route::get('/admin/addon-pricing', [PricingController::class, 'index'])->name('admin.pricing.index');
+    Route::post('/admin/addon-pricing', [PricingController::class, 'store'])->name('admin.pricing.store');
+    Route::patch('/admin/addon-pricing/{addonService}', [PricingController::class, 'update'])->name('admin.pricing.update');
+    Route::post('/admin/invoices/{invoice}/adjust', [PricingController::class, 'adjust'])->name('admin.invoices.adjust');
+});
+
+Route::post('/admin/database-backups', [DatabaseBackupController::class, 'store'])->middleware(['auth', 'active', 'role:admin', 'throttle:3,10'])->name('admin.backups.store');
+

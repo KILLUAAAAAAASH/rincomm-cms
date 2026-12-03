@@ -1,4 +1,5 @@
 @import 'tailwindcss';
+@import './interface.css';
 @custom-variant dark (&:where(.dark, .dark *));
 
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
@@ -46,3 +47,25 @@ select[aria-invalid="true"]:focus {
     border-color: #f87171;
     box-shadow: 0 0 0 4px rgba(248, 113, 113, 0.22);
 }
+
+/* Consistent operational forms and touch targets using Rincomm's teal palette. */
+.rc-panel { background: white; border: 1px solid #d4d4d4; border-radius: .75rem; padding: clamp(1rem,2vw,1.5rem); }
+.dark .rc-panel { background: #171717; border-color: #404040; }
+.rc-panel h1 { font-size: 1.35rem; font-weight: 700; margin-bottom: .35rem; }
+.rc-panel h2 { font-size: 1rem; font-weight: 600; }
+.rc-panel p { margin-block: .4rem; line-height: 1.65; }
+.rc-form { display: grid; gap: 1rem; }
+.rc-form label { display: block; font-weight: 500; }
+.rc-panel input:not([type=checkbox]), .rc-panel select, .rc-panel textarea { width: 100%; min-height: 44px; border: 1px solid #a3a3a3; border-radius: .4rem; padding: .6rem .75rem; background: transparent; color: inherit; }
+.rc-panel select option { background: white; color: #171717; }
+.rc-panel button, .rc-button { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: .6rem 1rem; border: 1px solid #008080; border-radius: .4rem; font-weight: 600; cursor: pointer; }
+.rc-button { background: #008080; color: white; }
+.rc-toolbar { display: flex; flex-wrap: wrap; gap: .6rem; align-items: center; }
+.rc-toolbar a { padding: .6rem .7rem; min-height: 44px; text-decoration: underline; text-underline-offset: 3px; }
+.rc-table { width: 100%; border-collapse: collapse; text-align: left; }
+.rc-table th,.rc-table td { padding: .85rem; border-bottom: 1px solid #d4d4d4; }
+.dark .rc-table th,.dark .rc-table td { border-color: #404040; }
+.rc-table th { font-weight: 600; }
+.rc-alert { border: 1px solid #008080; border-left-width: 4px; border-radius: .4rem; padding: 1rem; }
+.rc-panel :focus-visible, .rc-toolbar a:focus-visible { outline: 3px solid #008080; outline-offset: 3px; }
+@media print { .rc-toolbar, .rc-panel form, .rc-panel button { display: none; } .rc-panel { border: 0; } }

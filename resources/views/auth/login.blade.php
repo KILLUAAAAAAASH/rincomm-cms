@@ -14,7 +14,7 @@
 </head>
 
 <body
-    class="
+    class="rc-interface rc-login-page 
         min-h-dvh
         bg-neutral-100
         text-neutral-900
@@ -60,13 +60,20 @@
 
         <main
             class="
-                flex flex-1
+                rc-login-stage flex flex-1
                 items-center justify-center
                 px-4 py-12
                 sm:px-6
             ">
 
-            <div class="w-full max-w-lg">
+            <div class="rc-login-layout">
+                <section class="rc-login-story" aria-label="Rincomm Internet Service Management">
+                    <div class="rc-login-brand">Rincomm CMS<small>Internet Service Management</small></div>
+                    <div class="rc-login-intro"><h2>Your connection.<br>One place to manage it.</h2><p>View your bills, track service requests and manage your Rincomm account.</p></div>
+                    <p class="rc-login-caption">Rincomm Internet Service Provider</p>
+                    @include('auth.partials.tower-art')
+                </section>
+                <div class="rc-login-form-area">
 
                 <div
                     class="
@@ -80,46 +87,11 @@
                     ">
 
                     {{-- Heading --}}
-                    <div class="text-center">
+                    <div class="text-left">
 
-                        <h1
-                            class="
-                                font-semibold
-                                text-neutral-900
-                                dark:text-white
-                            ">
-
-                            <span
-                                class="
-                                    block text-4xl
-                                    leading-none
-                                    sm:text-5xl
-                                ">
-                                Welcome
-                            </span>
-
-                            <span
-                                class="
-                                    mt-2 block
-                                    text-lg leading-tight
-                                    sm:text-xl
-                                ">
-                                to Rincomm Internet Service Provider
-                            </span>
-
-                        </h1>
-
-                        <p
-                            class="
-                                mt-2 text-sm
-                                text-neutral-500
-                                dark:text-neutral-400
-                            ">
-                            Sign in to access your account.
-                        </p>
-
+                        <h1 class="text-2xl font-semibold">Welcome back</h1>
+                        <p class="mt-2 text-sm text-neutral-500 dark:text-neutral-400">Sign in to access your account.</p>
                     </div>
-
 
                     {{-- Session messages --}}
                     @if (session('status'))
@@ -781,6 +753,7 @@
 
             </div>
 
+            </div>
         </main>
 
     </div>
@@ -927,6 +900,7 @@
         );
     </script>
 
+<p class="pb-5 text-center text-xs"><a href="{{ route('terms') }}" class="text-[#008080] underline underline-offset-4 dark:text-teal-400">Terms &amp; Conditions (draft)</a></p>
 </body>
 
 </html>

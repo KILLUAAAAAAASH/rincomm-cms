@@ -52,6 +52,7 @@ import {
     LockKeyhole,
     LogIn,
     LogOut,
+    Bell,
     Mail,
     Map,
     MapPin,
@@ -149,6 +150,7 @@ const icons = {
     LockKeyhole,
     LogIn,
     LogOut,
+    Bell,
     Mail,
     Map,
     MapPin,
@@ -1376,3 +1378,6 @@ function escapeMapText(value) {
         .replaceAll('"', '&quot;')
         .replaceAll("'", '&#039;');
 }
+import { initNotificationBells } from './notification-bell';
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initNotificationBells);
+else initNotificationBells();

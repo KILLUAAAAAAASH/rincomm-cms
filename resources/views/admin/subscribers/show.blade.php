@@ -49,6 +49,7 @@ $featureKey = in_array($requestedFeature, $allowedFeatureKeys, true)
 
 
 @section('content')
+@include('operations.customer-area')
 
 @php
 $fullName = trim(

@@ -893,6 +893,7 @@ $reopenCompletionJobOrderId ===
 
                             <div class="mt-2 flex gap-1">
 
+                                @if (Storage::disk('local')->exists($proof->file_path))
                                 <button
                                     type="button"
                                     data-proof-preview-open
@@ -933,6 +934,9 @@ $reopenCompletionJobOrderId ===
 
                                     Download
                                 </a>
+                                @else
+                                    <span class="text-xs">Original file missing. Restore it from the original device or storage backup.</span>
+                                @endif
 
                             </div>
 
@@ -1276,7 +1280,8 @@ $reopenCompletionJobOrderId ===
 
                                 <div class="mt-2 flex items-center gap-1">
 
-                                    <button
+                                    @if (Storage::disk('local')->exists($proof->file_path))
+                                <button
                                         type="button"
                                         data-proof-preview-open
                                         data-proof-preview-url="{{ route(
@@ -1318,6 +1323,9 @@ $reopenCompletionJobOrderId ===
 
                                         Download
                                     </a>
+                                @else
+                                    <span class="text-xs">Original file missing. Restore it from the original device or storage backup.</span>
+                                @endif
 
 
                                     <button

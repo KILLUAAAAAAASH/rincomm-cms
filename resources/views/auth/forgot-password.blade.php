@@ -35,7 +35,7 @@
 </head>
 
 <body
-    class="
+    class="rc-interface rc-login-page rc-auth-page 
         min-h-dvh
         bg-neutral-100
         text-neutral-900
@@ -85,13 +85,15 @@
 
     <div
         class="
-            flex min-h-dvh
+            rc-login-stage flex min-h-dvh
             items-center justify-center
             px-4 py-4
             sm:px-6 sm:py-5
         ">
 
-        <div class="w-full max-w-lg">
+        <div class="rc-login-layout">
+            @include('auth.partials.portal-story')
+            <div class="rc-login-form-area">
 
             <div
                 class="
@@ -441,6 +443,7 @@
                 &copy; {{ date('Y') }} Rincomm Internet Service Provider
             </p>
 
+            </div>
         </div>
 
     </div>

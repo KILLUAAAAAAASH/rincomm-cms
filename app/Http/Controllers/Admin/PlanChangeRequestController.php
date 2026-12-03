@@ -10,7 +10,6 @@ use App\Models\PlanChangeRequest;
 use App\Models\ServicePlan;
 use App\Models\Subscription;
 use App\Models\SubscriptionBillingRate;
-use App\Services\IprogSmsService;
 use App\Services\SubscriptionBillingRateService;
 use Carbon\CarbonImmutable;
 use DomainException;
@@ -24,8 +23,7 @@ class PlanChangeRequestController extends Controller
 {
     public function __construct(
         private readonly \App\Services\BillingCycleService $billingCycleService,
-        private readonly SubscriptionBillingRateService $billingRateService,
-        private readonly IprogSmsService $iprogSmsService
+        private readonly SubscriptionBillingRateService $billingRateService
     ) {}
 
     /** Submit an administrator-entered upgrade or downgrade request. */
@@ -271,7 +269,7 @@ class PlanChangeRequestController extends Controller
         }, 3);
 
         if ($result['success']) {
-            $notice = $this->sendDecisionNotifications(
+            $notice = $this->sendDecisionEmail(
                 $subscriber, $planChangeRequest->fresh(), 'approved', $result['effective_billing_date']
             );
             if ($notice !== null) {
@@ -312,70 +310,13 @@ class PlanChangeRequestController extends Controller
         });
 
         if ($result['success']) {
-            $notice = $this->sendDecisionNotifications($subscriber, $planChangeRequest->fresh(), 'rejected');
+            $notice = $this->sendDecisionEmail($subscriber, $planChangeRequest->fresh(), 'rejected');
             if ($notice !== null) {
                 $result['message'] .= ' ' . $notice;
             }
         }
 
         return $this->redirectWithResult($subscriber, $result);
-    }
-
-    /** Send notifications after the transaction, without blocking one channel on the other. */
-    private function sendDecisionNotifications(
-        Customer $subscriber,
-        PlanChangeRequest $planChangeRequest,
-        string $status,
-        ?string $effectiveBillingDate = null
-    ): ?string {
-        $warnings = [];
-        $emailWarning = $this->sendDecisionEmail($subscriber, $planChangeRequest, $status, $effectiveBillingDate);
-        if ($emailWarning !== null) {
-            $warnings[] = $emailWarning;
-        }
-        $smsWarning = $this->sendDecisionSms($subscriber, $planChangeRequest, $status, $effectiveBillingDate);
-        if ($smsWarning !== null) {
-            $warnings[] = $smsWarning;
-        }
-        return $warnings === [] ? null : implode(' ', $warnings);
-    }
-
-    private function sendDecisionSms(
-        Customer $subscriber,
-        PlanChangeRequest $planChangeRequest,
-        string $status,
-        ?string $effectiveBillingDate = null
-    ): ?string {
-        $number = preg_replace('/[\s()\-]+/', '', trim((string) $subscriber->phone));
-        if (str_starts_with($number, '+63')) {
-            $number = substr($number, 1);
-        } elseif (preg_match('/^09\d{9}$/', $number)) {
-            $number = '63' . substr($number, 1);
-        }
-
-        if (! preg_match('/^639\d{9}$/', $number)) {
-            return 'Customer mobile number is unavailable; please notify the customer manually.';
-        }
-        if (trim((string) config('services.iprog_sms.api_token')) === '') {
-            return 'SMS service is not configured; please notify the customer manually.';
-        }
-
-        $type = $planChangeRequest->request_type === 'downgrade' ? 'downgrade' : 'upgrade';
-        $message = $status === 'approved'
-            ? sprintf('Rincomm: Your %s was approved and activated on %s. Your new monthly plan rate is now effective for future billing. Contact Rincomm for questions.', $type, (string) $effectiveBillingDate)
-            : sprintf('Rincomm: Your %s request was rejected. Check your email or contact Rincomm support for details.', $type);
-
-        try {
-            $this->iprogSmsService->sendNotificationMessage($number, $message);
-        } catch (\Throwable $exception) {
-            Log::warning('Plan-change decision SMS failed', [
-                'plan_change_request_id' => $planChangeRequest->id,
-                'customer_id' => $subscriber->id,
-                'error' => $exception->getMessage(),
-            ]);
-            return 'Customer SMS could not be sent; please notify the customer manually.';
-        }
-        return null;
     }
 
     private function sendDecisionEmail(

@@ -19,7 +19,7 @@ class DashboardController extends Controller
         abort_unless($technician !== null, 404);
 
         $jobOrders = JobOrder::query()
-            ->where('technician_id', $technician->id);
+            ->assignedTo($technician->id);
 
         $assignedCount = (clone $jobOrders)
             ->where('status', 'assigned')
@@ -55,7 +55,10 @@ class DashboardController extends Controller
             ->limit(5)
             ->get();
 
+        $todayCount = (clone $jobOrders)->whereDate('scheduled_date', today())->whereIn('status', ['assigned', 'in_progress'])->count();
+
         return view('technician.dashboard', [
+            'todayCount' => $todayCount,
             'technician' => $technician,
             'assignedCount' => $assignedCount,
             'inProgressCount' => $inProgressCount,
