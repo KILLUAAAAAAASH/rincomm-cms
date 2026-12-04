@@ -634,6 +634,11 @@ $createdJobOrderId =
 
                         <td class="px-4 py-3.5 text-right">
 
+                            @if (in_array($jobOrder->status, ['pending', 'assigned'], true))
+                                <a class="mr-2 text-sm font-semibold text-[#008080] underline dark:text-teal-300"
+                                   href="{{ route('admin.job-orders.show', $jobOrder) }}">Manage team</a>
+                            @endif
+
                             <button
                                 type="button"
                                 data-job-order-view

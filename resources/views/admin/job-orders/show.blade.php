@@ -123,6 +123,10 @@ $customerName = trim(implode(' ', array_filter([
     @endif
 
 
+    @if (in_array($jobOrder->status, ['pending', 'assigned'], true))
+        @include('operations.job-team')
+    @endif
+
     @if ($jobOrder->status === 'pending')
 
     <section
@@ -146,8 +150,7 @@ $customerName = trim(implode(' ', array_filter([
                 </p>
 
                 <p class="mt-0.5 text-xs leading-5 text-amber-700 dark:text-amber-300">
-                    This Job Order has been created successfully.
-                    Scheduling and technician assignment will be handled in the next Field Operations feature.
+                    Set the lead technician and schedule from the Job Orders list.
                 </p>
             </div>
 

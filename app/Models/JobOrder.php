@@ -76,11 +76,15 @@ class JobOrder extends Model
 
     public function isAssignedTo(int $technicianId): bool
     {
-        return $this->technician_id === $technicianId;
+        return $this->technician_id === $technicianId
+            || $this->team()->whereKey($technicianId)->exists();
     }
 
     public function scopeAssignedTo($query, int $technicianId)
     {
-        return $query->where('technician_id', $technicianId);
+        return $query->where(function ($assignment) use ($technicianId) {
+            $assignment->where('technician_id', $technicianId)
+                ->orWhereHas('team', fn ($team) => $team->whereKey($technicianId));
+        });
     }
 }

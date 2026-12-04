@@ -318,6 +318,11 @@ Route::middleware(['auth', 'active', 'role:admin,staff'])->group(function () {
     )->name('admin.job-orders.assignment.update');
 
     Route::patch(
+        '/admin/job-orders/{jobOrder}/team',
+        [JobOrderTeamController::class, 'update']
+    )->name('admin.job-orders.team');
+
+    Route::patch(
         '/admin/job-orders/{jobOrder}/cancel',
         [AdminJobOrderController::class, 'cancel']
     )->middleware('throttle:10,1')->name('admin.job-orders.cancel');
