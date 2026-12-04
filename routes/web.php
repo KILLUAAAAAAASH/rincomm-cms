@@ -374,6 +374,12 @@ Route::middleware(['auth', 'active', 'role:admin,staff'])->group(function () {
     Route::get('/admin/equipment-assets/{equipmentAsset}/edit', [EquipmentAssetController::class, 'edit'])
         ->name('admin.equipment-assets.edit');
 
+    Route::patch('/admin/equipment-assets/{equipmentAsset}/archive', [EquipmentAssetController::class, 'archive'])
+        ->middleware('role:admin')->name('admin.equipment-assets.archive');
+
+    Route::delete('/admin/equipment-assets/{equipmentAsset}', [EquipmentAssetController::class, 'destroy'])
+        ->middleware('role:admin')->name('admin.equipment-assets.destroy');
+
     Route::patch('/admin/equipment-assets/{equipmentAsset}', [EquipmentAssetController::class, 'update'])
         ->name('admin.equipment-assets.update');
 
@@ -762,6 +768,8 @@ Route::middleware(['auth', 'active'])->group(function () {
     Route::post('/notifications/read-all', [NotificationCenterController::class, 'readAll'])->name('notifications.read-all');
     Route::get('/notifications', [NotificationCenterController::class, 'index'])->name('notifications.index');
     Route::post('/notifications/{messageDelivery}/read', [NotificationCenterController::class, 'read'])->name('notifications.read');
+    Route::post('/notifications/{messageDelivery}/dismiss', [NotificationCenterController::class, 'dismiss'])->name('notifications.dismiss');
+    Route::post('/notifications/{messageDelivery}/restore', [NotificationCenterController::class, 'restore'])->name('notifications.restore');
     Route::post('/notifications/{messageDelivery}/retry', [NotificationCenterController::class, 'retry'])->middleware('role:admin')->name('notifications.retry');
 });
 Route::middleware(['auth', 'active', 'role:admin,staff'])->prefix('admin')->name('admin.')->group(function () {

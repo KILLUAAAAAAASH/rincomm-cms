@@ -42,6 +42,11 @@ class Invoice extends Model
         'billed_speed_mbps' => 'integer',
     ];
 
+    public function scheduledDisconnectionDate(): ?\Carbon\Carbon
+    {
+        return $this->disconnection_notice_triggered_at?->copy()->addDays(\App\Services\BillingCycleService::DAYS_AFTER_NOTICE);
+    }
+
     public function customer(): BelongsTo
     {
         return $this->belongsTo(Customer::class);

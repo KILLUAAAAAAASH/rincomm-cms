@@ -24,13 +24,13 @@ class QueueBillingReminders extends Command
                 }
                 $days = (int) $today->diffInDays($invoice->due_date, false);
                 $milestone = match (true) {
-                    $days === 2 => 'due_soon', $days === 0 => 'due_today', $days < 0 => 'overdue', default => null
+                    $days === 2 || $days === 1 => 'due_soon', $days === 0 => 'due_today', $days < 0 => 'overdue', default => null
                 };
                 if (! $milestone) {
                     continue;
                 }
                 $due = $invoice->due_date->format('M d, Y');
-                app(OperationalNotificationService::class)->customer($invoice->customer, "reminder:{$invoice->id}:{$due}:{$milestone}", match ($milestone) { 'due_soon' => 'Invoice due in two days', 'overdue' => 'Overdue billing reminder', default => 'Billing reminder' }, "Rincomm invoice {$invoice->invoice_number}: PHP {$balance['balance_amount']} outstanding. Due {$due}. Sign in to view your bill or payment options.");
+                app(OperationalNotificationService::class)->customer($invoice->customer, "reminder:{$invoice->id}:{$due}:{$milestone}", match ($milestone) { 'due_soon' => $days === 2 ? 'Invoice due in two days' : 'Invoice due tomorrow', 'overdue' => 'Overdue billing reminder', default => 'Invoice due today' }, "Rincomm invoice {$invoice->invoice_number}: PHP {$balance['balance_amount']} outstanding. Due {$due}. Sign in to view your bill or payment options.");
             }
         });
 

@@ -21,8 +21,7 @@ class BillingCycleServiceTest extends TestCase
         $cycleOne = $this->service->datesForCycle(
             '2026-09-23',
             1,
-            1,
-            5
+            1
         );
 
         $this->assertSame(
@@ -31,20 +30,19 @@ class BillingCycleServiceTest extends TestCase
         );
 
         $this->assertSame(
-            '2026-10-23',
+            '2026-09-25',
             $cycleOne['due_date']->toDateString()
         );
 
         $this->assertSame(
-            '2026-10-28',
+            '2026-09-27',
             $cycleOne['disconnection_notice_date']->toDateString()
         );
 
         $cycleTwo = $this->service->datesForCycle(
             '2026-09-23',
             2,
-            1,
-            5
+            1
         );
 
         $this->assertSame(
@@ -53,7 +51,7 @@ class BillingCycleServiceTest extends TestCase
         );
 
         $this->assertSame(
-            '2026-11-23',
+            '2026-10-25',
             $cycleTwo['due_date']->toDateString()
         );
     }
@@ -63,20 +61,18 @@ class BillingCycleServiceTest extends TestCase
         $cycleOne = $this->service->datesForCycle(
             '2026-01-31',
             1,
-            1,
-            5
+            1
         );
 
         $this->assertSame(
-            '2026-02-28',
+            '2026-02-02',
             $cycleOne['due_date']->toDateString()
         );
 
         $cycleTwo = $this->service->datesForCycle(
             '2026-01-31',
             2,
-            1,
-            5
+            1
         );
 
         $this->assertSame(
@@ -85,7 +81,7 @@ class BillingCycleServiceTest extends TestCase
         );
 
         $this->assertSame(
-            '2026-03-31',
+            '2026-03-02',
             $cycleTwo['due_date']->toDateString()
         );
     }
@@ -95,24 +91,22 @@ class BillingCycleServiceTest extends TestCase
         $cycleOne = $this->service->datesForCycle(
             '2028-01-31',
             1,
-            1,
-            5
+            1
         );
 
         $this->assertSame(
-            '2028-02-29',
+            '2028-02-02',
             $cycleOne['due_date']->toDateString()
         );
 
         $cycleTwo = $this->service->datesForCycle(
             '2028-01-31',
             2,
-            1,
-            5
+            1
         );
 
         $this->assertSame(
-            '2028-03-31',
+            '2028-03-02',
             $cycleTwo['due_date']->toDateString()
         );
     }
@@ -122,12 +116,11 @@ class BillingCycleServiceTest extends TestCase
         $cycle = $this->service->datesForCycle(
             '2026-04-30',
             1,
-            1,
-            5
+            1
         );
 
         $this->assertSame(
-            '2026-05-30',
+            '2026-05-02',
             $cycle['due_date']->toDateString()
         );
     }

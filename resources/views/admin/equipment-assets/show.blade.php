@@ -45,7 +45,7 @@
                                     @if ($assignment->retrieval)
                                         <a class="font-medium text-[#008080] hover:underline dark:text-teal-300" href="{{ route('admin.equipment-retrievals.show', $assignment->retrieval) }}">View retrieval</a>
                                     @elseif (! $assignment->released_at)
-                                        <a class="font-medium text-[#008080] hover:underline dark:text-teal-300" href="{{ route('admin.equipment-retrievals.create', ['assignment_id' => $assignment->id]) }}">Record retrieval</a>
+                                        <a class="font-medium text-[#008080] hover:underline dark:text-teal-300" href="{{ route('admin.equipment-retrievals.create', ['assignment_id' => $assignment->id]) }}">Record return</a>
                                     @endif
                                 </td>
                             </tr>
@@ -91,4 +91,20 @@
         </section>
     </div>
 </div>
+@error('asset')<p role="alert">{{ $message }}</p>@enderror
+    @if(auth()->user()->role === 'admin' && !in_array($equipmentAsset->status, ['retired','deployed'], true))
+        <form method="post" action="{{ route('admin.equipment-assets.archive', $equipmentAsset) }}">
+            @csrf @method('PATCH')
+            <button type="submit">Retire equipment and keep history</button>
+        </form>
+    @endif
+    @if(auth()->user()->role === 'admin' && $assignments->isEmpty())
+        <details class="rc-panel"><summary>Delete unused equipment</summary>
+            <form method="post" action="{{ route('admin.equipment-assets.destroy', $equipmentAsset) }}">
+                @csrf @method('DELETE')
+                <label><input type="checkbox" name="confirm" value="1" required> Permanently remove {{ $equipmentAsset->asset_tag }} from inventory.</label>
+                <button type="submit">Delete equipment</button>
+            </form>
+        </details>
+    @endif
 @endsection

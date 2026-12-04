@@ -7,7 +7,7 @@
 <div class="mx-auto max-w-7xl space-y-4">
     <div class="flex flex-wrap items-start justify-between gap-3">
         <div>
-            <h1 class="text-xl font-semibold text-neutral-900 dark:text-white">Hardware Assets</h1>
+            <h1 class="text-xl font-semibold text-neutral-900 dark:text-white">Staff Equipment Inventory</h1>
             <p class="mt-1 text-sm text-neutral-600 dark:text-neutral-400">Register, find, and maintain individual network equipment records.</p>
         </div>
         <a href="{{ route('admin.equipment-assets.create') }}"
@@ -23,7 +23,7 @@
     <form action="{{ route('admin.equipment-assets.index') }}" method="GET" class="grid grid-cols-1 gap-3 border border-neutral-200 bg-white p-3 dark:border-neutral-800 dark:bg-neutral-900 sm:grid-cols-2 lg:grid-cols-[minmax(0,1fr)_12rem_12rem_auto]" role="search">
         <div>
             <label for="asset-search" class="mb-1 block text-xs font-semibold text-neutral-700 dark:text-neutral-200">Search equipment</label>
-            <input id="asset-search" name="search" type="search" maxlength="120" value="{{ $filters['search'] ?? '' }}" placeholder="Tag, serial number, name, brand or model" class="min-h-10 w-full border border-neutral-300 bg-white px-3 text-sm text-neutral-900 focus:border-[#008080] focus:outline-none focus:ring-1 focus:ring-[#008080] dark:border-neutral-700 dark:bg-neutral-950 dark:text-neutral-100">
+            <input id="asset-search" name="search" type="search" maxlength="120" value="{{ $filters['search'] ?? '' }}" placeholder="Tag, serial, model, subscriber or IP" class="min-h-10 w-full border border-neutral-300 bg-white px-3 text-sm text-neutral-900 focus:border-[#008080] focus:outline-none focus:ring-1 focus:ring-[#008080] dark:border-neutral-700 dark:bg-neutral-950 dark:text-neutral-100">
         </div>
         <div>
             <label for="asset-status" class="mb-1 block text-xs font-semibold text-neutral-700 dark:text-neutral-200">Status</label>
@@ -49,6 +49,7 @@
         </div>
     </form>
 
+    <div class="rin-inventory">
     <div class="border border-neutral-200 bg-white dark:border-neutral-800 dark:bg-neutral-900">
         <div class="border-b border-neutral-200 px-4 py-3 text-sm text-neutral-600 dark:border-neutral-800 dark:text-neutral-400">{{ number_format($assets->total()) }} equipment {{ \Illuminate\Support\Str::plural('record', $assets->total()) }}</div>
 
@@ -66,19 +67,19 @@
                             <th scope="col" class="px-4 py-3">Equipment</th>
                             <th scope="col" class="px-4 py-3">Serial number</th>
                             <th scope="col" class="px-4 py-3">Status</th>
-                            <th scope="col" class="px-4 py-3">Updated</th>
+                            <th scope="col" class="px-4 py-3">Subscriber / IP</th>
                             <th scope="col" class="px-4 py-3 text-right">Actions</th>
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-neutral-200 dark:divide-neutral-800">
                         @foreach ($assets as $asset)
                             <tr class="hover:bg-neutral-50 dark:hover:bg-neutral-800/40">
-                                <td class="px-4 py-3 font-semibold"><a class="text-[#008080] hover:underline dark:text-teal-300" href="{{ route('admin.equipment-assets.show', $asset) }}">{{ $asset->asset_tag }}</a></td>
+                                <td class="px-4 py-3 font-semibold"><a class="text-[#008080] hover:underline dark:text-teal-300" href="{{ route('admin.equipment-assets.index', array_merge($filters, ['equipment' => $asset->id])) }}">{{ $asset->asset_tag }}</a></td>
                                 <td class="px-4 py-3"><div class="font-medium">{{ $asset->name }}</div><div class="text-xs text-neutral-500 dark:text-neutral-400">{{ \App\Models\EquipmentAsset::CATEGORIES[$asset->category] ?? $asset->category }}{{ $asset->brand ? ' · '.$asset->brand : '' }}{{ $asset->model ? ' · '.$asset->model : '' }}</div></td>
                                 <td class="px-4 py-3 font-mono text-xs">{{ $asset->serial_number ?? 'Not recorded' }}</td>
                                 <td class="px-4 py-3"><span class="inline-flex border border-neutral-300 px-2 py-1 text-xs font-medium dark:border-neutral-700">{{ \App\Models\EquipmentAsset::STATUSES[$asset->status] ?? $asset->status }}</span></td>
-                                <td class="px-4 py-3 text-xs text-neutral-500 dark:text-neutral-400">{{ $asset->updated_at->format('M d, Y') }}</td>
-                                <td class="px-4 py-3 text-right"><a class="font-medium text-[#008080] hover:underline dark:text-teal-300" href="{{ route('admin.equipment-assets.show', $asset) }}">View</a></td>
+                                <td class="px-4 py-3 text-xs text-neutral-500 dark:text-neutral-400">{{ $asset->activeAssignment?->customer?->customer_code ?? 'Unassigned' }}<br>{{ $asset->activeAssignment?->ip_address }}</td>
+                                <td class="px-4 py-3 text-right"><a class="font-medium text-[#008080] hover:underline dark:text-teal-300" href="{{ route('admin.equipment-assets.index', array_merge($filters, ['equipment' => $asset->id])) }}">View</a></td>
                             </tr>
                         @endforeach
                     </tbody>
@@ -87,7 +88,7 @@
 
             <div class="divide-y divide-neutral-200 dark:divide-neutral-800 md:hidden">
                 @foreach ($assets as $asset)
-                    <a href="{{ route('admin.equipment-assets.show', $asset) }}" class="block space-y-1 px-4 py-3 hover:bg-neutral-50 dark:hover:bg-neutral-800/40">
+                    <a href="{{ route('admin.equipment-assets.index', array_merge($filters, ['equipment' => $asset->id])) }}" class="block space-y-1 px-4 py-3 hover:bg-neutral-50 dark:hover:bg-neutral-800/40">
                         <div class="flex items-start justify-between gap-2"><span class="font-semibold text-[#008080] dark:text-teal-300">{{ $asset->asset_tag }}</span><span class="border border-neutral-300 px-2 py-0.5 text-xs dark:border-neutral-700">{{ \App\Models\EquipmentAsset::STATUSES[$asset->status] ?? $asset->status }}</span></div>
                         <div class="text-sm font-medium">{{ $asset->name }}</div>
                         <div class="text-xs text-neutral-500 dark:text-neutral-400">{{ \App\Models\EquipmentAsset::CATEGORIES[$asset->category] ?? $asset->category }} · SN: {{ $asset->serial_number ?? 'Not recorded' }}</div>
@@ -97,5 +98,41 @@
         @endif
     </div>
     {{ $assets->links() }}
+    @if($selectedAsset)
+        <section class="rin-card" aria-label="Equipment details">
+            <h2>Equipment details</h2>
+            <p class="rin-value">{{ $selectedAsset->asset_tag }}</p>
+            <dl class="rin-facts">
+                <div><dt>Equipment</dt><dd>{{ $selectedAsset->name }}</dd></div>
+                <div><dt>Serial number</dt><dd>{{ $selectedAsset->serial_number ?? 'Not recorded' }}</dd></div>
+                <div><dt>Assigned customer</dt><dd>{{ $selectedAsset->activeAssignment?->customer?->customer_code ?? 'Unassigned' }}</dd></div>
+                <div><dt>IP address</dt><dd>{{ $selectedAsset->activeAssignment?->ip_address ?? 'Unassigned' }}</dd></div>
+            </dl>
+            <h3>Assignment history</h3>
+            <ul class="rin-history">
+                @forelse($selectedAsset->assignments as $assignment)
+                    <li>{{ $assignment->assigned_at->format('M j, Y') }} · {{ $assignment->customer?->customer_code }} · {{ $assignment->released_at ? 'Returned' : 'Assigned' }}</li>
+                @empty
+                    <li>No assignments recorded.</li>
+                @endforelse
+            </ul>
+            <div class="rin-actions">
+                @if($selectedAsset->activeAssignment)
+                    <details class="w-full" @if($errors->any()) open @endif>
+                        <summary class="rin-primary cursor-pointer">Record return</summary>
+                        @include('admin.equipment-retrievals._return-form', [
+                            'selected' => $selectedAsset->activeAssignment,
+                            'jobOrders' => $returnJobOrders,
+                            'cancelUrl' => route('admin.equipment-assets.index', $filters),
+                        ])
+                    </details>
+                @elseif($selectedAsset->status === 'in_stock' && filled($selectedAsset->serial_number))
+                    <a class="rin-primary" href="{{ route('admin.equipment-assignments.create', ['asset_id' => $selectedAsset->id]) }}">Assign equipment</a>
+                @endif
+                <a href="{{ route('admin.equipment-assets.show', $selectedAsset) }}">Full record</a>
+            </div>
+        </section>
+    @endif
+    </div>
 </div>
 @endsection

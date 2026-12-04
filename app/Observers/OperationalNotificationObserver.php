@@ -53,7 +53,8 @@ class OperationalNotificationObserver
                 $n->customer($m->customer, 'invoice:'.$m->id, 'Monthly invoice available', "Rincomm invoice {$m->invoice_number}: PHP {$m->total_amount}. Due {$m->due_date?->format('M d, Y')}. Sign in to view your SOA.");
             }
             if ($m->wasChanged('disconnection_notice_triggered_at') && $m->disconnection_notice_triggered_at) {
-                $n->customer($m->customer, 'disconnection:'.$m->id, 'Disconnection notice', "Rincomm: Invoice {$m->invoice_number} remains overdue. Please sign in to check your outstanding balance and arrange payment to avoid service interruption.");
+                $cutoff = $m->scheduledDisconnectionDate()->format('M d, Y');
+                $n->customer($m->customer, 'disconnection:'.$m->id, 'Disconnection notice', "Rincomm: Invoice {$m->invoice_number} remains overdue. If the balance remains unpaid, service disconnection is scheduled for {$cutoff}. Sign in to view your bill.");
             }
         } elseif ($m instanceof PaymentReceipt && $new) {
             $n->customer($m->payment?->customer, 'receipt:'.$m->id, 'Payment receipt available', "Rincomm received PHP {$m->amount_paid}. Receipt {$m->receipt_number} is available in your account. Thank you.");

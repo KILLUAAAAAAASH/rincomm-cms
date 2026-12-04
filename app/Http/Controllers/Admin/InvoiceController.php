@@ -62,6 +62,9 @@ class InvoiceController extends Controller
                 : "CONCAT(first_name, ' ', last_name)";
 
         $invoices = Invoice::query()
+            ->when($request->boolean('cutoff_due'), fn ($query) => $query
+                ->where('status', 'overdue')
+                ->whereDate('disconnection_notice_triggered_at', '<=', today()->subDays(\App\Services\BillingCycleService::DAYS_AFTER_NOTICE)))
             ->with([
                 'customer:id,customer_code,first_name,last_name',
                 'subscription.servicePlan:id,name,speed_mbps',

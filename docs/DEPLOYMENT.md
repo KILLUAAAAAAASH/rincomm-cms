@@ -23,7 +23,7 @@ Configure a server cron job every minute, using the real PHP executable and appl
 
 Existing recurring invoice, invoice lifecycle, scheduled plan-change and disconnection-notice commands remain scheduled. New commands queue billing reminders and deliver queued account notifications. `php artisan schedule:list` shows the configured times and application timezone.
 
-The reminder milestones are three days before the due date, the due date itself, and the first overdue run. Each milestone is sent once per invoice and due-date value. Disconnection alerts use the existing configured notice date and require an outstanding overdue balance. They do not disconnect the subscriber's router.
+For new invoices, payment is due two days after billing. The first reminder is due on billing day. A missed advance reminder can be queued one day before payment is due. Billing jobs run hourly during the operating window (07:00–23:59, Asia/Manila); dispatch runs every minute. The overdue notice is due two days after payment is due. Its stated disconnection date is two days after the notice is triggered. Staff can review eligible accounts in Billing → Due for disconnection review. Each milestone is sent once per invoice and due-date value. Disconnection alerts use the existing configured notice date and require an outstanding overdue balance. They do not disconnect the subscriber's router.
 
 ## Notification operations
 
@@ -59,3 +59,11 @@ The restore verifies encryption, database driver, table/column schema and foreig
 Automated tests run on PHP 8.3 with SQLite, including the original regression suite and added operational tests. The Vite production build and Blade compilation pass. All four new migrations were rolled back and reapplied successfully in an isolated database.
 
 A live MySQL server, actual SMS/mail delivery, payment gateway, MikroTik router and browser viewport checks have not been exercised in this environment. The managed preview could not launch the PHP runtime. Validate those integrations and phone/tablet/desktop layouts in a staging installation before production use. No public deployment has been created; PHP-capable hosting and its deployment access are still required.
+
+## Running while an operator laptop is off
+
+Run the application, current billing database and scheduler on an always-on host. A cron job on the laptop stops when the laptop shuts down. Configure the production timezone as Asia/Manila, use a real mail transport, and set IPROG credentials in the host's secret configuration. Run `php artisan notifications:check-setup` there. It reads configuration without sending a message. Verify the cron invocation in the host logs. First use a staging database and controlled recipients to verify invoice generation, channel acceptance, receipt on the phone and receipt in the mailbox. Do not use real customer addresses for the initial test.
+
+The equipment migration checks existing active IPs before adding the uniqueness constraint. Resolve flagged assignments with the inventory owner and rerun the migration. Released assignments retain their historical IP. Maintenance mode and pausing schedulers keep assignment changes out of this migration.
+
+An explicit SMS rate-limit rejection is retried with a delay up to three times. An interrupted or ambiguous send needs provider-log review. Staff can view delivery status; administrators can retry an individual reviewed channel. Personal inbox deletion affects only that recipient's in-app copy.

@@ -1,5 +1,5 @@
 @php
-$unreadQuery=\App\Models\MessageDelivery::where('user_id',auth()->id())->where('channel','in_app')->whereNull('read_at');
+$unreadQuery=\App\Models\MessageDelivery::where('user_id',auth()->id())->where('channel','in_app')->whereNull('dismissed_at')->whereNull('read_at');
 $unreadCount=(clone $unreadQuery)->count();
 $recentNotifications=(clone $unreadQuery)->latest('id')->limit(5)->get();
 @endphp

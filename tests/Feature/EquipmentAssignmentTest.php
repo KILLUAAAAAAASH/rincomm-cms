@@ -77,6 +77,17 @@ class EquipmentAssignmentTest extends TestCase
         $this->get(route('admin.equipment-assignments.index'))->assertOk()->assertSeeText('SERIAL-901');
     }
 
+    public function test_active_ip_cannot_be_bound_to_two_devices(): void
+    {
+        $customer = $this->customer();
+        $first = $this->asset();
+        $second = $this->asset('RC-SECOND', 'SERIAL-SECOND');
+        $this->actingAs($this->staff());
+        $this->post(route('admin.equipment-assignments.store'), $this->input($customer, $first))->assertSessionHasNoErrors();
+        $this->post(route('admin.equipment-assignments.store'), $this->input($customer, $second))->assertSessionHasErrors('ip_address');
+        $this->assertDatabaseHas('equipment_assets', ['id' => $second->id, 'status' => 'in_stock']);
+    }
+
     public function test_duplicate_active_assignment_is_refused(): void
     {
         $c1 = $this->customer('CUST-9001');

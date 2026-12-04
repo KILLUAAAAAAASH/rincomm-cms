@@ -25,7 +25,7 @@ class DeliverOperationalNotifications extends Command
         foreach ($ids as $id) {
             $row = DB::transaction(function () use ($id) {
                 $m = MessageDelivery::lockForUpdate()->find($id);
-                if (! $m || $m->status !== 'queued') {
+                if (! $m || $m->status !== 'queued' || $m->available_at?->isFuture()) {
                     return null;
                 }
                 $m->update(['status' => 'processing', 'attempts' => $m->attempts + 1]);
@@ -50,6 +50,19 @@ class DeliverOperationalNotifications extends Command
                         continue;
                     }
                 }
+                if ($invoice && in_array($row->title, ['Invoice due in two days', 'Invoice due tomorrow'], true)) {
+                    $days = (int) today()->diffInDays($invoice->due_date, false);
+                    if ($days < 1 || $days > 2) {
+                        $row->update(['status' => 'suppressed', 'error_code' => 'reminder_window_passed']);
+                        continue;
+                    }
+                    $row->title = $days === 2 ? 'Invoice due in two days' : 'Invoice due tomorrow';
+                }
+                if ($invoice && $row->title === 'Invoice due today' && ! $invoice->due_date?->isToday()) {
+                    $row->update(['status' => 'suppressed', 'error_code' => 'reminder_window_passed']);
+
+                    continue;
+                }
                 $configured = $row->channel === 'sms' ? filled(config('services.iprog_sms.api_token')) && filled(config('services.iprog_sms.base_url')) : filled(config('mail.default'));
                 if (! $configured) {
                     $row->update(['status' => 'failed', 'error_code' => 'not_configured']);
@@ -66,6 +79,12 @@ class DeliverOperationalNotifications extends Command
                 }
                 $simulated = $row->channel === 'email' && in_array(config('mail.default'), ['log', 'array'], true);
                 $row->update(['status' => $simulated ? 'simulated' : 'accepted', 'accepted_at' => $simulated ? null : now(), 'provider_reference' => $reference, 'error_code' => null]);
+            } catch (\App\Exceptions\SmsRateLimitException $exception) {
+                $row->update([
+                    'status' => $row->attempts < 4 ? 'queued' : 'failed',
+                    'available_at' => now()->addMinutes(5 * $row->attempts),
+                    'error_code' => 'provider_rate_limit',
+                ]);
             } catch (\Throwable $e) {
                 // Transport errors can occur after acceptance. Manual review prevents duplicate SMS charges.
                 $row->update(['status' => 'unknown', 'error_code' => class_basename($e)]);

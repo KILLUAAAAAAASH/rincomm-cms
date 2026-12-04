@@ -37,6 +37,7 @@
     </script>
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
+    <link rel="stylesheet" href="{{ asset('css/rincomm-interface.css') }}">
 </head>
 
 <body

@@ -3,7 +3,7 @@
 | Trigger | Subscriber channels | Internal recipient |
 | --- | --- | --- |
 | Invoice issued | In-app, email, SMS | Available in billing records |
-| Due in three days or due today | In-app, email | Delivery log |
+| Due in two days (catch-up one day before due) | In-app, email, SMS | Delivery log |
 | First overdue reminder with outstanding balance | In-app, email, SMS | Delivery log |
 | Disconnection notice becomes actionable | In-app, email, SMS | Delivery log; no router disconnection |
 | Receipt issued | In-app, email | Existing payment ledger |
@@ -22,4 +22,4 @@
 
 Messages avoid copying private ticket replies, staff notes, document contents, credentials or payment evidence into SMS. Subscribers sign in for details. Unsupported or invalid contact information is recorded in the log rather than passed to the provider. See DEPLOYMENT.md for delivery status meanings and retry behavior.
 
-Operational SMS is limited to the four approved events above. The delivery worker suppresses previously queued routine texts. Verification-code SMS uses its separate flow.
+The due-today update uses in-app and email. Operational SMS follows the event map above. The delivery worker suppresses previously queued routine texts. Verification-code SMS uses its separate flow.

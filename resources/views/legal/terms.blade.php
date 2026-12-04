@@ -1,5 +1,6 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Terms &amp; Conditions - Rincomm</title>@vite(['resources/css/app.css', 'resources/js/app.js'])</head>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Terms &amp; Conditions - Rincomm</title>@vite(['resources/css/app.css', 'resources/js/app.js'])    <link rel="stylesheet" href="{{ asset('css/rincomm-interface.css') }}">
+</head>
 <body class="rc-interface bg-neutral-100 text-neutral-900 dark:bg-neutral-950 dark:text-neutral-100">
 <main class="mx-auto max-w-4xl px-5 py-8">
 <header class="mb-6 flex flex-wrap items-center justify-between gap-4"><a href="{{ route('home') }}" class="text-xl font-semibold text-[#008080] dark:text-teal-400">Rincomm CMS</a><a href="{{ route('register') }}" class="rc-action-link">Back to signup</a></header>

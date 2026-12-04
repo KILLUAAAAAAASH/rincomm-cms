@@ -2470,6 +2470,41 @@ $hasDocumentErrors = $errors->hasAny([
                                 </div>
 
 
+                                <label for="discount_months" class="mt-3 block text-sm font-medium">
+                                    Discount duration in months
+                                </label>
+                                <select id="discount_months" name="discount_months"
+        class="mt-1 w-full rounded border p-2 dark:bg-neutral-900">
+    <option value="">Ongoing</option>
+    @for ($month = 1; $month <= 12; $month++)
+        <option value="{{ $month }}" @selected((string) old('discount_months') === (string) $month)>
+            {{ $month }} {{ $month === 1 ? 'month' : 'months' }}
+        </option>
+    @endfor
+</select>
+                                <p class="mt-1 text-xs">Starts on the next billing date. Select Ongoing for a discount without an expiry.</p>
+                                @error('discount_months')
+                                    <p class="text-sm text-red-600" role="alert">{{ $message }}</p>
+                                @enderror
+                                <script>
+                                    (() => {
+                                        const form = document.currentScript.closest('form');
+                                        form.addEventListener('submit', (event) => {
+                                            const amount = Number(form.elements.discount_amount.value);
+                                            const months = form.elements.discount_months.value;
+                                            const duration = months ? ` for ${months} month(s)` : ' with no expiry date';
+                                            const message = amount === 0
+                                                ? 'Set the discount to zero starting on the next billing date?'
+                                                : `Confirm a PHP ${amount.toFixed(2)} discount${duration}, starting on the next billing date?`;
+
+                                            if (!window.confirm(message)) {
+                                                event.preventDefault();
+                                                event.stopImmediatePropagation();
+                                            }
+                                        }, true);
+                                    })();
+                                </script>
+
                                 @error('discount_amount')
 
                                 <p
