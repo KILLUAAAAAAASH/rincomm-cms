@@ -21,6 +21,8 @@ class UpdateSubscriptionDiscountRequest extends FormRequest
                 'max:99999999.99',
             ],
 
+            'discount_months' => ['nullable', 'integer', 'min:1', 'max:12'],
+
             'reason' => [
                 'required',
                 'string',

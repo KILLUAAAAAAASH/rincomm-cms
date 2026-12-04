@@ -5,6 +5,10 @@
 @section('page-title', 'Billing & Invoicing')
 
 @section('content')
+    <nav class="rc-toolbar mb-4" aria-label="Invoice views">
+        <a href="{{ route('admin.invoices.index') }}">All invoices</a>
+        <a href="{{ route('admin.invoices.index', ['cutoff_due' => 1]) }}">Due for disconnection review</a>
+    </nav>
 
 @php
     $statusMap = [

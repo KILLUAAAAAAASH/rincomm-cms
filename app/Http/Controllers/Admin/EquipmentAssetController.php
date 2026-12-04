@@ -21,7 +21,7 @@ class EquipmentAssetController extends Controller
             'category' => ['nullable', Rule::in(array_keys(EquipmentAsset::CATEGORIES))],
         ]);
 
-        $query = EquipmentAsset::query();
+        $query = EquipmentAsset::with('activeAssignment.customer');
 
         if (filled($filters['search'] ?? null)) {
             $search = trim($filters['search']);
@@ -32,7 +32,14 @@ class EquipmentAssetController extends Controller
                     ->orWhere('name', 'like', "%{$escaped}%")
                     ->orWhere('serial_number', 'like', "%{$escaped}%")
                     ->orWhere('brand', 'like', "%{$escaped}%")
-                    ->orWhere('model', 'like', "%{$escaped}%");
+                    ->orWhere('model', 'like', "%{$escaped}%")
+                    ->orWhereHas('activeAssignment', function ($assignment) use ($escaped) {
+                        $assignment->where('ip_address', 'like', "%{$escaped}%")
+                            ->orWhereHas('customer', fn ($customer) => $customer
+                                ->where('customer_code', 'like', "%{$escaped}%")
+                                ->orWhere('first_name', 'like', "%{$escaped}%")
+                                ->orWhere('last_name', 'like', "%{$escaped}%"));
+                    });
             });
         }
 
@@ -44,9 +51,22 @@ class EquipmentAssetController extends Controller
             $query->where('category', $filters['category']);
         }
 
+        $selectedAsset = $request->filled('equipment')
+            ? EquipmentAsset::with([
+                'assignments' => fn ($q) => $q->with('customer')->latest('assigned_at')->limit(8),
+                'activeAssignment.customer',
+                'activeAssignment.equipmentAsset',
+            ])->find($request->integer('equipment'))
+            : null;
+
         return view('admin.equipment-assets.index', [
             'assets' => $query->orderByDesc('id')->paginate(20)->withQueryString(),
             'filters' => $filters,
+            'selectedAsset' => $selectedAsset,
+            'returnJobOrders' => $selectedAsset?->activeAssignment
+                ? \App\Models\JobOrder::where('customer_id', $selectedAsset->activeAssignment->customer_id)
+                    ->where('status', 'completed')->latest('id')->limit(25)->get()
+                : collect(),
         ]);
     }
 
@@ -145,15 +165,48 @@ class EquipmentAssetController extends Controller
             ->with('success', $changed ? 'Hardware asset updated successfully.' : 'No changes were needed.');
     }
 
+    public function archive(Request $request, EquipmentAsset $equipmentAsset)
+    {
+        DB::transaction(function () use ($request, $equipmentAsset) {
+            $asset = EquipmentAsset::lockForUpdate()->findOrFail($equipmentAsset->id);
+            if ($asset->activeAssignment()->exists()) {
+                throw ValidationException::withMessages(['asset' => 'Record the return before retiring this device.']);
+            }
+            if ($asset->status !== 'retired') {
+                $asset->update(['status' => 'retired']);
+                $this->recordActivity($request, $asset, 'equipment.asset_updated', ['current_status' => 'retired']);
+            }
+        });
+
+        return back()->with('success', 'Equipment retired. Its history is available here.');
+    }
+
+    public function destroy(Request $request, EquipmentAsset $equipmentAsset)
+    {
+        $request->validate(['confirm' => ['accepted']]);
+        DB::transaction(function () use ($request, $equipmentAsset) {
+            $asset = EquipmentAsset::lockForUpdate()->findOrFail($equipmentAsset->id);
+            if ($asset->assignments()->exists()) {
+                throw ValidationException::withMessages(['asset' => 'Keep assignment history by retiring the equipment instead.']);
+            }
+            $this->recordActivity($request, $asset, 'equipment.asset_deleted', ['asset_tag' => $asset->asset_tag]);
+            $asset->delete();
+        });
+
+        return redirect()->route('admin.equipment-assets.index')->with('success', 'Unused equipment deleted.');
+    }
+
     private function recordActivity(Request $request, EquipmentAsset $asset, string $action, array $details): void
     {
         DB::table('activity_logs')->insert([
             'actor_user_id' => $request->user()->id,
             'target_user_id' => null,
             'action' => $action,
-            'description' => $action === 'equipment.asset_created'
-                ? 'Registered hardware asset '.$asset->asset_tag
-                : 'Updated hardware asset '.$asset->asset_tag,
+            'description' => match ($action) {
+                'equipment.asset_created' => 'Registered hardware asset ',
+                'equipment.asset_deleted' => 'Deleted unused hardware asset ',
+                default => 'Updated hardware asset ',
+            }.$asset->asset_tag,
             'metadata' => json_encode(['equipment_asset_id' => $asset->id] + $details, JSON_THROW_ON_ERROR),
             'created_at' => now(),
             'updated_at' => now(),

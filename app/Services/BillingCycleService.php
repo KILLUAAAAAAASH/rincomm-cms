@@ -9,11 +9,14 @@ use InvalidArgumentException;
 
 class BillingCycleService
 {
+    public const DAYS_TO_DUE = 2;
+    public const DAYS_TO_NOTICE = 2;
+    public const DAYS_AFTER_NOTICE = 2;
+
     public function datesForCycle(
         CarbonInterface|string $anchorDate,
         int $cycleNumber,
-        ?int $billingCycleMonths = null,
-        ?int $disconnectionNoticeDays = null
+        ?int $billingCycleMonths = null
     ): array {
         if ($cycleNumber < 1) {
             throw new InvalidArgumentException(
@@ -21,35 +24,23 @@ class BillingCycleService
             );
         }
 
-        [
-            'billing_cycle_months' => $cycleMonths,
-            'disconnection_notice_days' => $noticeDays,
-        ] = $this->resolvePolicy(
-            $billingCycleMonths,
-            $disconnectionNoticeDays
-        );
+        $cycleMonths = $this->cycleMonths($billingCycleMonths);
 
         $billingMonthOffset =
             ($cycleNumber - 1) * $cycleMonths;
-
-        $dueMonthOffset =
-            $cycleNumber * $cycleMonths;
 
         $billingDate = $this->anchoredDate(
             $anchorDate,
             $billingMonthOffset
         );
 
-        $dueDate = $this->anchoredDate(
-            $anchorDate,
-            $dueMonthOffset
-        );
+        $dueDate = $billingDate->addDays(self::DAYS_TO_DUE);
 
         return [
             'billing_date' => $billingDate,
             'due_date' => $dueDate,
             'disconnection_notice_date' =>
-                $dueDate->addDays($noticeDays),
+                $dueDate->addDays(self::DAYS_TO_NOTICE),
         ];
     }
 
@@ -67,10 +58,7 @@ class BillingCycleService
         $billingDate = CarbonImmutable::parse($anchorDate)
             ->startOfDay();
 
-        $cycleMonths = $this->resolvePolicy(
-            $billingCycleMonths,
-            null
-        )['billing_cycle_months'];
+        $cycleMonths = $this->cycleMonths($billingCycleMonths);
 
         $monthOffset = 0;
 
@@ -115,41 +103,13 @@ class BillingCycleService
         );
     }
 
-    private function resolvePolicy(
-        ?int $billingCycleMonths,
-        ?int $disconnectionNoticeDays
-    ): array {
-        if (
-            $billingCycleMonths === null ||
-            $disconnectionNoticeDays === null
-        ) {
-            $settings = BillingSetting::query()
-                ->where('setting_key', 'default')
-                ->first();
-
-            $billingCycleMonths ??=
-                (int) ($settings?->billing_cycle_months ?? 1);
-
-            $disconnectionNoticeDays ??=
-                (int) ($settings?->disconnection_notice_days ?? 5);
+    private function cycleMonths(?int $months): int
+    {
+        $months ??= (int) (BillingSetting::where('setting_key', 'default')->value('billing_cycle_months') ?? 1);
+        if ($months < 1) {
+            throw new InvalidArgumentException('Billing cycle must be at least 1 month.');
         }
 
-        if ($billingCycleMonths < 1) {
-            throw new InvalidArgumentException(
-                'Billing cycle must be at least 1 month.'
-            );
-        }
-
-        if ($disconnectionNoticeDays < 0) {
-            throw new InvalidArgumentException(
-                'Disconnection notice days cannot be negative.'
-            );
-        }
-
-        return [
-            'billing_cycle_months' => $billingCycleMonths,
-            'disconnection_notice_days' =>
-                $disconnectionNoticeDays,
-        ];
+        return $months;
     }
 }

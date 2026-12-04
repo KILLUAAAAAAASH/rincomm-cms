@@ -29,6 +29,7 @@
     </script>
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
+    <link rel="stylesheet" href="{{ asset('css/rincomm-interface.css') }}">
 </head>
 
 <body
@@ -89,7 +90,7 @@
         ">
 
         <div class="rc-login-layout">
-            @include('auth.partials.portal-story')
+
             <div class="rc-login-form-area">
 
             <div
@@ -487,28 +488,7 @@
                                         dark:text-neutral-100
                                     ">
 
-                                <button
-                                    type="button"
-                                    data-password-toggle
-                                    data-password-target="password"
-                                    aria-label="Show password"
-                                    class="
-                                        absolute inset-y-0 right-0
-                                        flex w-11
-                                        items-center justify-center
-                                        text-neutral-600
-                                        transition
-                                        hover:text-[#008080]
-                                        dark:text-neutral-300
-                                        dark:hover:text-teal-400
-                                    ">
 
-                                    <i
-                                        data-lucide="eye"
-                                        class="h-5 w-5">
-                                    </i>
-
-                                </button>
 
                             </div>
 
@@ -521,6 +501,7 @@
                                 ">
                                 At least 8 characters.
                             </p>
+<label class="mt-2 flex items-center gap-2"><input id="show-passwords" type="checkbox" aria-controls="password password_confirmation"> Show password</label>
 
                             <x-field-error
                                 id="password-error"
@@ -570,28 +551,7 @@
                                         dark:text-neutral-100
                                     ">
 
-                                <button
-                                    type="button"
-                                    data-password-toggle
-                                    data-password-target="password_confirmation"
-                                    aria-label="Show password"
-                                    class="
-                                        absolute inset-y-0 right-0
-                                        flex w-11
-                                        items-center justify-center
-                                        text-neutral-600
-                                        transition
-                                        hover:text-[#008080]
-                                        dark:text-neutral-300
-                                        dark:hover:text-teal-400
-                                    ">
 
-                                    <i
-                                        data-lucide="eye"
-                                        class="h-5 w-5">
-                                    </i>
-
-                                </button>
 
                             </div>
 
@@ -704,51 +664,11 @@
 
     <script>
         document.addEventListener('DOMContentLoaded', () => {
-            const toggleButtons =
-                document.querySelectorAll(
-                    '[data-password-toggle]'
-                );
-
-            toggleButtons.forEach((toggleButton) => {
-                toggleButton.addEventListener(
-                    'click',
-                    () => {
-                        const targetId =
-                            toggleButton.dataset.passwordTarget;
-
-                        const passwordInput =
-                            document.getElementById(
-                                targetId
-                            );
-
-                        if (!passwordInput) {
-                            return;
-                        }
-
-                        const isVisible =
-                            passwordInput.type === 'text';
-
-                        passwordInput.type =
-                            isVisible ?
-                            'password' :
-                            'text';
-
-                        const label =
-                            isVisible ?
-                            'Show password' :
-                            'Hide password';
-
-                        toggleButton.setAttribute(
-                            'aria-label',
-                            label
-                        );
-
-                        toggleButton.setAttribute(
-                            'title',
-                            label
-                        );
-                    }
-                );
+            const checkbox = document.getElementById('show-passwords');
+            checkbox.addEventListener('change', () => {
+                for (const id of ['password', 'password_confirmation']) {
+                    document.getElementById(id).type = checkbox.checked ? 'text' : 'password';
+                }
             });
         });
     </script>

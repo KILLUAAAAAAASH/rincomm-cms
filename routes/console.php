@@ -10,26 +10,26 @@ Artisan::command('inspire', function () {
 
 // Must run before invoice generation; invoicing also fails closed on unapplied changes.
 Schedule::command('subscriptions:apply-scheduled-plan-changes')
-    ->dailyAt('07:05')
+    ->hourlyAt(5)->between('07:00', '23:59')
     ->timezone(config('app.timezone'))
     ->withoutOverlapping();
 
 Schedule::command('billing:generate-recurring-invoices')
-    ->dailyAt('07:10')
+    ->hourlyAt(10)->between('07:00', '23:59')
     ->timezone(config('app.timezone'))
     ->withoutOverlapping();
 
 Schedule::command('billing:sync-invoice-lifecycle')
-    ->dailyAt('07:20')
+    ->hourlyAt(20)->between('07:00', '23:59')
     ->timezone(config('app.timezone'))
     ->withoutOverlapping();
 
 Schedule::command('billing:generate-disconnection-notices')
-    ->dailyAt('07:30')
+    ->hourlyAt(30)->between('07:00', '23:59')
     ->timezone(config('app.timezone'))
     ->withoutOverlapping();
 
-Schedule::command('notifications:billing-reminders')->dailyAt('07:35')->timezone(config('app.timezone'))->withoutOverlapping();
+Schedule::command('notifications:billing-reminders')->hourlyAt(35)->between('07:00', '23:59')->timezone(config('app.timezone'))->withoutOverlapping();
 Schedule::command('notifications:deliver')->everyMinute()->withoutOverlapping();
 
 Schedule::command('payments:reconcile-pending')

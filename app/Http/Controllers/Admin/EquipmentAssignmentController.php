@@ -114,12 +114,16 @@ class EquipmentAssignmentController extends Controller
                 throw ValidationException::withMessages(['equipment_asset_id' => 'This device is already assigned to a subscriber.']);
             }
 
-            $assignment = $asset->assignments()->create([
-                'customer_id' => $customer->id,
-                'ip_address' => $data['ip_address'] ?? null,
-                'assigned_at' => now(),
-                'assigned_by' => $request->user()->id,
-            ]);
+            try {
+                $assignment = $asset->assignments()->create([
+                    'customer_id' => $customer->id,
+                    'ip_address' => $data['ip_address'] ?? null,
+                    'assigned_at' => now(),
+                    'assigned_by' => $request->user()->id,
+                ]);
+            } catch (\Illuminate\Database\UniqueConstraintViolationException $exception) {
+                throw ValidationException::withMessages(['ip_address' => 'This IP is already bound to another active assignment.']);
+            }
             $asset->update(['status' => 'deployed']);
 
             DB::table('activity_logs')->insert([

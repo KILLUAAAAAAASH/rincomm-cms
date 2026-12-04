@@ -43,7 +43,8 @@ class SubscriptionBillingRateService
     public function recordDiscountChange(
         Subscription $subscription,
         CarbonInterface|string $effectiveBillingDate,
-        string $discountAmount
+        string $discountAmount,
+        ?int $discountMonths = null
     ): SubscriptionBillingRate {
         $effectiveDate = CarbonImmutable::parse(
             $effectiveBillingDate
@@ -76,7 +77,7 @@ class SubscriptionBillingRateService
             );
         }
 
-        return SubscriptionBillingRate::query()->create([
+        $attributes = [
             'subscription_id' => $subscription->id,
             'service_plan_id' => $baseRate->service_plan_id,
             'plan_change_request_id' => $baseRate->plan_change_request_id,
@@ -86,7 +87,20 @@ class SubscriptionBillingRateService
             'discount_amount' => $discountAmount,
             'effective_billing_date' => $effectiveDate,
             'source' => 'discount_updated',
-        ]);
+        ];
+
+        return $subscription->getConnection()->transaction(function () use ($attributes, $discountMonths, $discountAmount, $effectiveDate) {
+            $rate = SubscriptionBillingRate::query()->create($attributes);
+            if ($discountMonths !== null && (float) $discountAmount > 0) {
+                SubscriptionBillingRate::query()->create(array_replace($attributes, [
+                    'discount_amount' => '0.00',
+                    'effective_billing_date' => CarbonImmutable::parse($effectiveDate)->addMonthsNoOverflow($discountMonths)->toDateString(),
+                    'source' => 'discount_expired',
+                ]));
+            }
+
+            return $rate;
+        });
     }
     public function recordSnapshot(
         Subscription $subscription,

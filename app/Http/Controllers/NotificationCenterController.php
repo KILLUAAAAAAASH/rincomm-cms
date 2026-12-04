@@ -11,14 +11,14 @@ class NotificationCenterController extends Controller
 {
     public function summary(Request $request)
     {
-        $query = MessageDelivery::where('user_id', $request->user()->id)->where('channel', 'in_app')->whereNull('read_at');
+        $query = MessageDelivery::where('user_id', $request->user()->id)->where('channel', 'in_app')->whereNull('dismissed_at')->whereNull('read_at');
 
         return response()->json(['unread' => (clone $query)->count(), 'messages' => (clone $query)->latest('id')->limit(5)->get(['id', 'title', 'created_at'])->map(fn ($m) => ['title' => $m->title, 'time' => $m->created_at->diffForHumans()])])->header('Cache-Control', 'no-store, private');
     }
 
     public function readAll(Request $request)
     {
-        MessageDelivery::where('user_id', $request->user()->id)->where('channel', 'in_app')->whereNull('read_at')->update(['read_at' => now()]);
+        MessageDelivery::where('user_id', $request->user()->id)->where('channel', 'in_app')->whereNull('dismissed_at')->whereNull('read_at')->update(['read_at' => now()]);
 
         return back()->with('success', 'All notifications marked as read.');
     }
@@ -26,9 +26,24 @@ class NotificationCenterController extends Controller
     public function index(Request $r)
     {
         $management = in_array($r->user()->role, ['admin', 'staff'], true) && $r->boolean('delivery_log');
-        $messages = MessageDelivery::with('user:id,name')->when($management, fn ($q) => $q->whereIn('channel', ['email', 'sms']), fn ($q) => $q->where('user_id', $r->user()->id)->where('channel', 'in_app'))->latest()->paginate(20)->withQueryString();
+        $deleted = ! $management && $r->boolean('deleted');
+        $query = MessageDelivery::with('user:id,name');
+        if ($management) {
+            $query->whereIn('channel', ['email', 'sms']);
+            if ($r->integer('invoice_id') > 0) {
+                $query->where('source_invoice_id', $r->integer('invoice_id'));
+            }
+        } else {
+            $query->where('user_id', $r->user()->id)->where('channel', 'in_app');
+            if ($deleted) {
+                $query->whereNotNull('dismissed_at');
+            } else {
+                $query->whereNull('dismissed_at');
+            }
+        }
+        $messages = $query->latest()->latest('id')->paginate(20)->withQueryString();
 
-        return view('operations.notifications', compact('messages', 'management'));
+        return view('operations.notifications', compact('messages', 'management', 'deleted'));
     }
 
     public function read(Request $r, MessageDelivery $messageDelivery)
@@ -37,6 +52,27 @@ class NotificationCenterController extends Controller
         $messageDelivery->update(['read_at' => now()]);
 
         return back();
+    }
+
+    public function dismiss(Request $request, MessageDelivery $messageDelivery)
+    {
+        $this->personalMessage($request, $messageDelivery);
+        $messageDelivery->update(['dismissed_at' => now()]);
+
+        return back()->with('dismissed_notification', $messageDelivery->id);
+    }
+
+    public function restore(Request $request, MessageDelivery $messageDelivery)
+    {
+        $this->personalMessage($request, $messageDelivery);
+        $messageDelivery->update(['dismissed_at' => null]);
+
+        return back()->with('success', 'Notification restored.');
+    }
+
+    private function personalMessage(Request $request, MessageDelivery $messageDelivery): void
+    {
+        abort_unless($messageDelivery->user_id === $request->user()->id && $messageDelivery->channel === 'in_app', 404);
     }
 
     public function retry(Request $r, MessageDelivery $messageDelivery)

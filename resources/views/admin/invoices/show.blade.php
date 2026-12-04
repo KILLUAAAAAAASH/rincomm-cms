@@ -5,6 +5,10 @@
 @section('page-title', 'Statement of Account')
 
 @section('content')
+@include('shared.invoice-schedule', ['invoice' => $invoice])
+<div class="rin-actions mb-4 print:hidden">
+    <a href="{{ route('notifications.index', ['delivery_log' => 1, 'invoice_id' => $invoice->id]) }}">View delivery log for this invoice</a>
+</div>
 
 
 @php

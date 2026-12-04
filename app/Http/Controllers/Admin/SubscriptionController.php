@@ -331,7 +331,8 @@ class SubscriptionController extends Controller
                     ->recordDiscountChange(
                         $lockedSubscription,
                         $effectiveBillingDate,
-                        (string) $validated['discount_amount']
+                        (string) $validated['discount_amount'],
+                        isset($validated['discount_months']) ? (int) $validated['discount_months'] : null
                     );
             } catch (\DomainException $exception) {
                 return [

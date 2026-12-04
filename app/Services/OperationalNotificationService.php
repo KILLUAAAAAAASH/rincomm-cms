@@ -8,7 +8,7 @@ use App\Models\User;
 
 class OperationalNotificationService
 {
-    public const SMS_TITLES = ['Monthly invoice available', 'Invoice due in two days', 'Overdue billing reminder', 'Disconnection notice', 'Service completed'];
+    public const SMS_TITLES = ['Monthly invoice available', 'Invoice due in two days', 'Invoice due tomorrow', 'Invoice due today', 'Overdue billing reminder', 'Disconnection notice', 'Service completed'];
 
     public function customer(?Customer $customer, string $event, string $title, string $body, array $channels = ['in_app', 'email', 'sms']): void
     {

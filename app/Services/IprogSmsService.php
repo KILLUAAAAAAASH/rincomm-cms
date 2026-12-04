@@ -140,6 +140,9 @@ class IprogSmsService
                 'message' => $message,
             ]);
 
+        if ($response->status() === 429) {
+            throw new \App\Exceptions\SmsRateLimitException('SMS provider rate limit reached.');
+        }
         $this->ensureSuccessfulResponse($response);
         $result = $response->json();
 

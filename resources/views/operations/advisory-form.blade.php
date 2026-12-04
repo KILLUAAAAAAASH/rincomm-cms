@@ -2,7 +2,7 @@
 @section('page-title','Create advisory')
 @section('content')
 @include('operations.nav')
-<form method="post" action="{{ route('admin.advisories.store') }}" class="rc-panel rc-form max-w-3xl">@csrf<h1>Create advisory</h1><p>Save a draft, then review the audience before publishing. Times use {{ config('app.timezone') }}.</p>
+<form method="post" action="{{ route('admin.advisories.store') }}" class="rin-card rc-panel rc-form max-w-3xl">@csrf<h1>Create advisory</h1><p>Save a draft, then review the audience before publishing. Times use {{ config('app.timezone') }}.</p>
 <label>Type<select name="type">@foreach(['outage','maintenance','announcement'] as $type)<option @selected(old('type')===$type)>{{ $type }}</option>@endforeach</select></label>
 <label>Title<input name="title" required maxlength="160" value="{{ old('title') }}"></label><label>Message<textarea name="message" required maxlength="2000" rows="5">{{ old('message') }}</textarea></label>
 <label>Severity<select name="severity">@foreach(['info','warning','critical'] as $v)<option @selected(old('severity')===$v)>{{ $v }}</option>@endforeach</select></label>
