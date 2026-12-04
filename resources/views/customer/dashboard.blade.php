@@ -19,6 +19,13 @@
         $subscriptionStatusLabel = $subscription !== null
             ? str($subscription->status)->replace('_', ' ')->title()
             : null;
+
+        $serviceAddress = implode(', ', array_filter([
+            trim($customer?->installation_address ?? '') ?: trim($customer?->address ?? ''),
+            trim($customer?->city ?? ''),
+            trim($customer?->province ?? ''),
+            trim($customer?->postal_code ?? ''),
+        ], static fn ($part) => $part !== ''));
     @endphp
 
 
@@ -232,7 +239,7 @@
                 <h2 id="account-heading"><i data-lucide="user-round" aria-hidden="true"></i>Account details</h2>
                 <dl class="customer-overview__facts">
                     <div><dt>Account number</dt><dd>{{ $customer->customer_code }}</dd></div>
-                    <div><dt>Service address</dt><dd>{{ $customer->address ?: 'Not recorded' }}</dd></div>
+                    <div><dt>Service address</dt><dd>{{ $serviceAddress !== '' ? $serviceAddress : 'Not recorded' }}</dd></div>
                     <div><dt>Subscription status</dt><dd>{{ $subscriptionStatusLabel ?? 'Unavailable' }}</dd></div>
                 </dl>
                 <a class="customer-overview__link" href="{{ route('profile.edit') }}">Manage account</a>
