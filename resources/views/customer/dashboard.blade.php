@@ -212,7 +212,7 @@
 
             <div class="customer-overview__grid">
                 <section class="customer-overview__card" aria-labelledby="connection-heading">
-                    <h2 id="connection-heading"><i data-lucide="activity" aria-hidden="true"></i>Connection status</h2>
+                    <h2 id="connection-heading"><i data-lucide="activity" aria-hidden="true"></i>Service Status</h2>
                     @include('customer.partials.live-connection')
                 </section>
                 <section class="customer-overview__card" aria-labelledby="plan-heading">
