@@ -51,3 +51,151 @@ main :is(p,dt,label,th,small)[class*="text-[10px]"],main :is(p,dt,label,th,small
 @media(min-width:680px){.rin-pair{grid-template-columns:1fr 1fr}}
 @media(min-width:1280px){.rin-inventory:has(>.rin-card){grid-template-columns:minmax(0,2fr) minmax(300px,1fr)}}
 @media(max-width:480px){.rin-balance .rin-primary{width:100%}}
+
+.customer-overview {
+    --overview-surface: #fff;
+    --overview-border: #dce5e5;
+    --overview-muted: #465b62;
+    --overview-accent: #006d70;
+    display: grid;
+    gap: 1rem;
+    max-width: 76rem;
+}
+
+.dark .customer-overview {
+    --overview-surface: #171e23;
+    --overview-border: #34454b;
+    --overview-muted: #bfced3;
+    --overview-accent: #79e5da;
+}
+
+.customer-overview__bill,
+.customer-overview__card {
+    min-width: 0;
+    padding: clamp(1rem, 3vw, 1.75rem);
+    border: 1px solid var(--overview-border);
+    border-radius: 1rem;
+}
+
+.customer-overview__bill {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    justify-content: space-between;
+    gap: 1.25rem;
+    background: linear-gradient(120deg, #103337, #075457);
+    border-color: #15595b;
+    color: #fff;
+}
+
+.customer-overview h2 {
+    display: flex;
+    align-items: center;
+    gap: .55rem;
+    font-size: 1rem;
+    font-weight: 700;
+}
+
+.customer-overview h2 svg {
+    width: 1.125rem;
+    height: 1.125rem;
+    color: var(--overview-accent);
+}
+
+.customer-overview__bill p {
+    margin-top: .3rem;
+    color: #d4edeb;
+}
+
+.customer-overview p.customer-overview__amount {
+    color: #fff;
+    font-size: clamp(1.75rem, 5vw, 3rem);
+    font-weight: 750;
+    line-height: 1.1;
+    overflow-wrap: anywhere;
+}
+
+.customer-overview__bill-links {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .75rem 1rem;
+}
+
+.customer-overview a {
+    display: inline-flex;
+    min-height: 44px;
+    align-items: center;
+    font-weight: 650;
+    text-underline-offset: .2em;
+    text-decoration: underline;
+}
+
+.customer-overview a:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 4px;
+}
+
+.customer-overview a.customer-overview__button {
+    padding-inline: 1rem;
+    border-radius: .55rem;
+    background: #fff;
+    color: #103337;
+    text-decoration: none;
+}
+
+.customer-overview a.customer-overview__button:hover {
+    background: #d4edeb;
+}
+
+.customer-overview__grid,
+.customer-overview__facts {
+    display: grid;
+    gap: 1rem;
+}
+
+.customer-overview__card {
+    background: var(--overview-surface);
+    overflow-wrap: anywhere;
+}
+
+.customer-overview__card [data-live-pppoe-status] {
+    margin-top: .75rem;
+    padding: .75rem 0 0;
+    border-color: var(--overview-border);
+}
+
+.customer-overview__muted,
+.customer-overview__facts dt {
+    color: var(--overview-muted);
+    font-size: .875rem;
+}
+
+.customer-overview__plan {
+    margin-top: .75rem;
+    font-size: 1.35rem;
+    font-weight: 700;
+}
+
+.customer-overview__facts {
+    margin-top: .75rem;
+}
+
+.customer-overview__facts dd {
+    margin-top: .25rem;
+}
+
+.customer-overview__link {
+    margin-top: .4rem;
+    color: var(--overview-accent);
+}
+
+@media (min-width: 52rem) {
+    .customer-overview__grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .customer-overview__facts {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}

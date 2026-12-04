@@ -186,43 +186,56 @@
         </section>
 
     @else
-        <div class="rin-workspace">
-            <section class="rin-card rin-balance">
+        <div class="customer-overview">
+            <section class="customer-overview__bill" aria-labelledby="latest-bill">
                 <div>
-                    <p class="rin-muted">{{ $hasOutstandingBalance ? 'Amount due' : ($hasInvoice ? 'Outstanding balance' : 'Billing') }}</p>
-                    @if($hasInvoice)
-                        <strong>₱{{ number_format((float) $latestInvoiceBalance['balance_amount'], 2) }}</strong>
-                        @if($hasOutstandingBalance && $latestInvoice->due_date)
-                            <p>Due {{ $latestInvoice->due_date->format('M j, Y') }}</p>
-                        @endif
+                    <h2 id="latest-bill">Latest bill</h2>
+                    @if ($hasInvoice)
+                        <p>{{ $latestInvoice->invoice_number }} &middot; {{ $invoiceStatusLabel }}</p>
+                        <p class="customer-overview__amount">₱{{ number_format((float) $latestInvoiceBalance['balance_amount'], 2) }}</p>
+                        <p>{{ $hasOutstandingBalance ? 'Amount due' : 'Remaining balance' }}
+                            @if ($hasOutstandingBalance && $latestInvoice->due_date)
+                                &middot; Due {{ $latestInvoice->due_date->format('M j, Y') }}
+                            @endif
+                        </p>
                     @else
-                        <h2>No bill issued yet</h2>
+                        <p>No bill issued yet.</p>
                     @endif
                 </div>
-                <a class="rin-primary" href="{{ $hasInvoice ? route('customer.billing.show', $latestInvoice) : route('customer.billing.index') }}">{{ $hasInvoice ? 'View bill' : 'View billing' }}</a>
+                <div class="customer-overview__bill-links">
+                    @if ($hasInvoice)
+                        <a class="customer-overview__button" href="{{ route('customer.billing.show', $latestInvoice) }}">View bill</a>
+                    @endif
+                    <a href="{{ route('customer.billing.index') }}">Billing &amp; Invoices</a>
+                </div>
             </section>
-            <div class="rin-pair">
-                <section class="rin-card">
-                    <h2>Connection status</h2>
+
+            <div class="customer-overview__grid">
+                <section class="customer-overview__card" aria-labelledby="connection-heading">
+                    <h2 id="connection-heading"><i data-lucide="activity" aria-hidden="true"></i>Connection status</h2>
                     @include('customer.partials.live-connection')
                 </section>
-                <section class="rin-card">
-                    <h2>Your plan</h2>
-                    <p class="rin-value">{{ $subscription?->servicePlan?->name ?? 'No active plan' }}</p>
-                    @if($subscription?->servicePlan)
-                        <p class="rin-muted">{{ $subscription->servicePlan->speed_mbps }} Mbps</p>
+                <section class="customer-overview__card" aria-labelledby="plan-heading">
+                    <h2 id="plan-heading"><i data-lucide="gauge" aria-hidden="true"></i>Your plan</h2>
+                    <p class="customer-overview__plan">{{ $subscription?->servicePlan?->name ?? 'No plan on file' }}</p>
+                    @if ($subscription?->servicePlan)
+                        <p class="customer-overview__muted">
+                            {{ rtrim(rtrim(number_format((float) $subscription->servicePlan->speed_mbps, 2), '0'), '.') }} Mbps
+                            &middot; ₱{{ number_format((float) $subscription->servicePlan->monthly_fee, 2) }}/month plan rate
+                        </p>
                     @endif
-                    <a href="{{ route('customer.plan-changes.index') }}">Manage plan</a>
+                    <a class="customer-overview__link" href="{{ route('customer.plan-changes.index') }}">Manage plan</a>
                 </section>
             </div>
-            <section class="rin-card">
-                <h2>Account details</h2>
-                <dl class="rin-facts">
+
+            <section class="customer-overview__card" aria-labelledby="account-heading">
+                <h2 id="account-heading"><i data-lucide="user-round" aria-hidden="true"></i>Account details</h2>
+                <dl class="customer-overview__facts">
                     <div><dt>Account number</dt><dd>{{ $customer->customer_code }}</dd></div>
                     <div><dt>Service address</dt><dd>{{ $customer->address ?: 'Not recorded' }}</dd></div>
                     <div><dt>Subscription status</dt><dd>{{ $subscriptionStatusLabel ?? 'Unavailable' }}</dd></div>
                 </dl>
-                <a href="{{ route('profile.edit') }}">Manage account</a>
+                <a class="customer-overview__link" href="{{ route('profile.edit') }}">Manage account</a>
             </section>
         </div>
     @endif
